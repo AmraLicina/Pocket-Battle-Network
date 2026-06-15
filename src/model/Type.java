@@ -1,6 +1,9 @@
 package model;
 
 public enum Type {
-    //typen fire, water...
+    DARK,
+    WATER,
+    FAIRY,
+    FIRE
     
 }
