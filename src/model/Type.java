@@ -4,6 +4,6 @@ public enum Type {
     DARK,
     WATER,
     FAIRY,
-    FIRE
-    
+    FIRE,
+    GRASS
 }
