@@ -23,8 +23,8 @@ public class StartView extends StackPane {
 
     public StartView() {
 
-        frame1 = new Image("file:src/resources/background_frame1.jpg");
-        frame2 = new Image("file:src/resources/background_frame2.jpg");
+        frame1 = new Image("file:resources/ui/background_frame1.jpg");
+        frame2 = new Image("file:resources/ui/background_frame2.jpg");
 
         background = new ImageView(frame1);
 
@@ -35,7 +35,7 @@ public class StartView extends StackPane {
         getChildren().add(background);
 
         //Titel
-        Image titleImage = new Image("file:src/resources/title.png");
+        Image titleImage = new Image("file:resources/ui/title.png");
         ImageView titleView = new ImageView(titleImage);
         titleView.fitWidthProperty().bind(widthProperty().multiply(0.56));
         titleView.setPreserveRatio(true);
@@ -47,8 +47,8 @@ public class StartView extends StackPane {
         floatAnim.play();
 
         //Schriftart
-        Font pixelFont = Font.loadFont("file:src/resources/PressStart2P.ttf", 16);
-        Font pixelFontLarge = Font.loadFont("file:src/resources/PressStart2P.ttf", 24);
+        Font pixelFont = Font.loadFont("file:resources/fonts/PressStart2P.ttf", 16);
+        Font pixelFontLarge = Font.loadFont("file:resources/fonts/PressStart2P.ttf", 24);
 
         //START Button
         Text startBtnShadow = new Text("START");
