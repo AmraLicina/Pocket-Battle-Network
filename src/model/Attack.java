@@ -16,4 +16,21 @@ public class Attack {
         this.type = type;
         this.damage = damage;
     }
+
+    public String getName(){
+        return name;
+    }
+
+    public Type getType(){
+        return type;
+    }
+    
+    public int getDamage(){
+        return damage;
+    }
+
+    @Override
+    public String toString(){
+        return name + " (" + type + ", " + damage + " DMG)";
+    }
 }
