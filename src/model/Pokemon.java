@@ -27,7 +27,7 @@ public class Pokemon {
     public int getHp(){
         return hp;
     }
-    public Attack[] geAttacks(){
+    public Attack[] getAttacks(){
         return attacks;
     }
 
