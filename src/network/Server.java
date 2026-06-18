@@ -1,3 +1,5 @@
+package network;
+
 import java.net.*;
 import java.io.*;
 /**
@@ -13,7 +15,7 @@ public class Server{
      * 
      * @param port is the port the server is to be booted on.
      */
-    public void booter(int port){
+    public void booter(int port) throws IOException{
         pokeServer = new ServerSocket(port);
         while (true) {
             new TrainerClientHandler(pokeServer.accept()).start();
@@ -23,7 +25,7 @@ public class Server{
     /**
      * terminator closes this server.
      */
-    public void terminateServer(){
+    public void terminateServer()throws IOException{
         pokeServer.close();
     }
 
@@ -37,25 +39,30 @@ public class Server{
         }
 
         public void run() {
-            // Output-Stream
-            out = new PrintWriter(client.getOutputStream(), true); // true enables autoFlush (clearing the stream) 
-            // Input-Stream (Not sure why InputStreamReader is needed)
-            in = new BufferedReader(new InputStreamReader(client.getInputStream()));
+            try{
+                // Output-Stream
+                out = new PrintWriter(client.getOutputStream(), true); // true enables autoFlush (clearing the stream) 
+                // Input-Stream (Not sure why InputStreamReader is needed)
+                in = new BufferedReader(new InputStreamReader(client.getInputStream()));
 
-//---------------------------Tempecho-------------------------
-            String input;
-            while ((input = in.readLine()) != null) {
-                if (".".equals(input)) {
-                    out.println("buh-bye");
-                    break;
+    //---------------------------Tempecho-------------------------
+                String input;
+                while ((input = in.readLine()) != null) {
+                    if (".".equals(input)) {
+                        out.println("buh-bye");
+                        break;
+                    }
+                    out.println(input);
                 }
-                out.println(input);
-            }
-//---------------------------Tempecho-------------------------
+    //---------------------------Tempecho-------------------------
 
-            in.close();
-            out.close();
-            client.close();            
+                in.close();
+                out.close();
+                client.close();            
+            } catch(IOException e){
+                e.printStackTrace();
+            }
         }
+        
     }
 }

@@ -1,3 +1,5 @@
+package network;
+
 import java.net.*;
 import java.io.*;
 /**
@@ -16,11 +18,11 @@ public class Client{
      * @param port is the port the client is to connect to.
      * @param ip is the servers name.
      */
-    public void attemptConnection(String ip, int port) {
+    public void attemptConnection(String ip, int port) throws IOException {
         client = new Socket(ip, port); 
 
         // Output-Stream (Copied from Server.java))
-        out = new PrintWriter(client.getOutputStream()); 
+        out = new PrintWriter(client.getOutputStream(), true); 
         // Input-Stream (Not sure why InputStreamReader is needed)
         in = new BufferedReader(new InputStreamReader(client.getInputStream()));
     }   
@@ -28,7 +30,7 @@ public class Client{
     /**
      * This method sends a message and returns the servers response.
      */
-    public String sendMsg(String msg) {
+    public String sendMsg(String msg) throws IOException {
         out.println(msg);
         String resp = in.readLine();
         return resp;
@@ -37,7 +39,7 @@ public class Client{
     /**
      * terminator closes this client.
      */
-    public void terminateClient(){
+    public void terminateClient()throws IOException{
         out.close();
         in.close();
         client.close();
