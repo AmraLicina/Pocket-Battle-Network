@@ -1,47 +1,75 @@
 package network;
 
-import java.net.*;
-import java.io.*;
+//java-websocket-1.6.0
+import org.java_websocket.client.WebSocketClient;
+import org.java_websocket.handshake.ServerHandshake;
+
+import java.net.URI;
 /**
- * This class represents the client and is based on the Baeldung echoclient tutorial
- * 
- * @version 11.06.2026
- */
+* This class represents the client. Pretty much fully replaced the older version.
+* .IO is out.
+
+* Utilizes java-websocket-1.6.0.jar 
+* See .vscode/settings.json for more info
+* @version 21.06.2026
+*/
 public class Client{ 
-    private Socket client;
-    private PrintWriter out;
-    private BufferedReader in;
+    private WebSocketClient socket;
     
     /**
-     * This method attempts to connect to a specified server 
-     * 
-     * @param port is the port the client is to connect to.
-     * @param ip is the servers name.
+     * Creates a WebSocket connection to server and defines results of different events
      */
-    public void attemptConnection(String ip, int port) throws IOException {
-        client = new Socket(ip, port); 
-
-        // Output-Stream (Copied from Server.java))
-        out = new PrintWriter(client.getOutputStream(), true); 
-        // Input-Stream (Not sure why InputStreamReader is needed)
-        in = new BufferedReader(new InputStreamReader(client.getInputStream()));
-    }   
-
-    /**
-     * This method sends a message and returns the servers response.
-     */
-    public String sendMsg(String msg) throws IOException {
-        out.println(msg);
-        String resp = in.readLine();
-        return resp;
+    public void connect(String ip, int port)throws Exception{
+        
+        socket = new WebSocketClient(new URI("ws://"+ip+":"+port)) {
+        
+            /** 
+            * When connection is established; confirm connection
+            */
+            @Override
+            public void onOpen(ServerHandshake shake){
+                System.out.println("Connected to server!");
+                send("{\"type\":\"join\"}");
+            }
+            
+            /** 
+            * Msg received from server: print msg (probably temp)
+            */
+            @Override
+            public void onMessage(String msg) {
+                System.out.println("Server: " + msg);    
+            }
+            
+            /** 
+            * When connetion terminates: Informs client
+            */
+            @Override
+            public void onClose(int code, String reason, boolean remote) {
+                System.out.println("Disconnected from server.");
+            }
+            
+            /**
+            * When Error occurs: display where error occured and what kind
+            */
+            @Override
+            public void onError(Exception err){
+                err.printStackTrace();
+            }
+        };
+        socket.connect();
     }
 
     /**
-     * terminator closes this client.
-     */
-    public void terminateClient()throws IOException{
-        out.close();
-        in.close();
-        client.close();
+    * Send a msg to the server
+    */
+    public void sendMsg(String msg){
+        socket.send(msg);
+    }
+
+    /**
+    * Terminate connection from server
+    */
+    public void closeClient(){
+        socket.close();
     }
 }

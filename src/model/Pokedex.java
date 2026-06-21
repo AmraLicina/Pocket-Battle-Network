@@ -1,8 +1,14 @@
 package model;
 
-public class Pokedex {
+public class Pokedex { // Robin: Habe paar Ideen als Kommentare geschrieben ^^
     public static Pokemon[] getAllPokemon(){
         return new Pokemon[]{
+
+            /**
+             * "Signet"
+             * "Starfall/Comet", Type.FIRE, 40 (should be expensive)
+             * "Moonlight guard", Type.FAIRY, 0 (temp defense increase) 
+             */
 
             /*Fairy*/
             new Pokemon("Lumi", Type.FAIRY, 100, new Attack[]{
@@ -15,7 +21,7 @@ public class Pokedex {
             new Pokemon(null, Type.FAIRY, 0, new Attack[]{
                 new Attack("Glimmer", Type.FAIRY, 20),
                 new Attack("Starlight", Type.FAIRY, 0),
-                new Attack(null, null, 0)
+                new Attack(null, null, 0) 
 
             }),
 
@@ -25,6 +31,12 @@ public class Pokedex {
                 new Attack(null, null, 0)
 
             }),
+
+            /**
+             *  "Riptide", Type.WATER, 25 (Prio-attack)
+             *  "Dambreaker", Type.WATER, 20 (reduce defense of opponent)
+             *  "Refract", Type.WATER, 0 (reduce acc of opponent)
+             */
 
             /*Water*/
             new Pokemon("Pochi", Type.WATER, 90, new Attack[]{
@@ -48,6 +60,14 @@ public class Pokedex {
 
             }),
 
+            /** 
+             * "Umbra"
+             * "Shade"
+             * "Event Horizon", Type.DARK, 0 (opponent cannot switch out)
+             * "Ambush", Type.DARK, 20 (Prio attack)
+             * "Desecrate", Type.DARK, 20(40 if opponent below 50% hp)
+            */
+
             /*Dark*/
             new Pokemon("Noctra", Type.DARK, 100, new Attack[]{
                 new Attack("Nightfall", Type.DARK, 15),
@@ -63,14 +83,22 @@ public class Pokedex {
 
             }),
 
-            new Pokemon(null, Type.DARK, 0, new Attack[]{
+            new Pokemon(null, Type.DARK, 0, new Attack[]{ 
                 new Attack(null, Type.DARK, 0),
                 new Attack(null, Type.DARK, 0),
                 new Attack(null, null, 0)
 
             }),
+            
+            /** 
+             * "Molterra"
+             * "Magmite"
+             * "Melt", Type.FIRE, 10 (reduce defense, mbe cause burn)
+             * "Smog", Type.DARK, 0 (reduce acc, spd)
+             * "Blue Flame", Type.FIRE, 40 (high dmg but reduce self speed)
+            */
 
-            /*Fire*/
+            /*Fire*/ 
             new Pokemon(null, Type.FIRE, 0, new Attack[]{
                 new Attack("Fire Ball", Type.FIRE, 10),
                 new Attack("Inferno", Type.FIRE, 50),
@@ -85,12 +113,20 @@ public class Pokedex {
 
             }),
 
-            new Pokemon(null, Type.FIRE, 0, new Attack[]{
+            new Pokemon(null, Type.FIRE, 0, new Attack[]{ 
                 new Attack(null, Type.FIRE, 0),
                 new Attack(null, Type.FIRE, 0),
                 new Attack(null, null, 0)
 
             }),
+
+            /**
+             * "Sprout"
+             * "Emergency Orange", Type.GRASS, 0 (heal self, %-based?)
+             * "Coconut toss", Type.GRASS, 15 (flinch chance)
+             * "Poisoned apple", Type.GRASS, 10 (poison chance)
+             * "Optional Starfruit", Type.GRASS, 0 (chance for a bonus in either spd, atk, def)
+             */
 
             /*Grass*/
             new Pokemon("Leafy", Type.GRASS, 95, new Attack[]{
