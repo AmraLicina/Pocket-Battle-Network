@@ -126,8 +126,8 @@ public class StartView extends StackPane {
 
         //  Klick Events
         startBtn.setOnMouseClicked(e -> {
-            System.out.println("START");
-            // WICHTIG: später zur BattleView wechseln                 <------- !!
+        CharacterSelectView characterSelect = new CharacterSelectView();
+        getScene().setRoot(characterSelect);
         });
 
         quitBtn.setOnMouseClicked(e -> {
