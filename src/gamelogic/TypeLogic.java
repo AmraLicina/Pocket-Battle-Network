@@ -9,13 +9,13 @@ public class TypeLogic {
         if(attacker == Type.FIRE && defender == Type.GRASS){
             return 2.0;
         }
-        if(attacker == Type.GRASS && defender == Type.FAIRY){
+        if(attacker == Type.GRASS && defender == Type.DARK){
             return 2.0;
         }
-        if(attacker == Type.FAIRY && defender == Type.DARK){
+        if(attacker == Type.DARK && defender == Type.FAIRY){
             return 2.0;
         }
-        if(attacker == Type.DARK && defender == Type.WATER){
+        if(attacker == Type.FAIRY && defender == Type.WATER){
             return 2.0;
         }
         //normaler Schaden
