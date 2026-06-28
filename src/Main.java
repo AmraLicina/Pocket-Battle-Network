@@ -10,7 +10,7 @@ public class Main extends Application {
 
         StartView root = new StartView();
 
-        Scene scene = new Scene(root, 800, 600);
+        Scene scene = new Scene(root, 1280, 720);
 
         stage.setScene(scene);
         stage.setTitle("Pokemon Start Screen");
