@@ -1,5 +1,6 @@
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import ui.StartView;
 
@@ -14,6 +15,7 @@ public class Main extends Application {
 
         stage.setScene(scene);
         stage.setTitle("Pokemon Start Screen");
+        stage.getIcons().add(new Image("file:resources/app_icon/icon.png"));
         stage.show();
     }
 
