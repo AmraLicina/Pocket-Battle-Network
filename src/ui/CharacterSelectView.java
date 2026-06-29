@@ -229,10 +229,12 @@ public class CharacterSelectView extends Pane {
     }
 
     private void onReadyClicked() {
-        System.out.println("Ready geklickt, ausgewählt: ");
-        for (PokemonSlot slot : selectedSlots) {
-            System.out.println(" - " + slot.id);
-        }
-        // hier später: Wechsel zur Hintergrund-Auswahl
+    System.out.println("Ready geklickt, ausgewählt: ");
+    for (PokemonSlot slot : selectedSlots) {
+        System.out.println(" - " + slot.id);
+    }
+
+    MapSelectView mapSelect = new MapSelectView();
+    getScene().setRoot(mapSelect);
     }
 }
