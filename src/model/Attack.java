@@ -1,20 +1,24 @@
 package model;
 
+/**
+ * @version 30.06.2026
+*/
+
 public class Attack {
     private String name;
     private Type type;
     private int damage;
+    private int cost;
+    private boolean priority;
     /*noch ergänzen 
-    cost - kosten die eine attacke verbraucht
-    energy - eine pokemon hat bspw. 50 energy 
-            und jede attake verbraucht pro attacke biscchen energy(cost)
-    oder
     trefferquote - xx% trefferchance
     */
-    public Attack(String name, Type type, int damage){
+    public Attack(String name, Type type, int damage, int cost, boolean prio){
         this.name = name;
         this.type = type;
         this.damage = damage;
+        this.cost = cost;
+        this.priority = prio;
     }
 
     public String getName(){
@@ -27,6 +31,14 @@ public class Attack {
     
     public int getDamage(){
         return damage;
+    }
+
+    public int getCost(){
+        return cost;
+    }
+
+    public boolean getPrio(){
+        return priority;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package network;
 
+import src.gamelogic.*;
 //java-websocket-1.6.0
 import org.java_websocket.server.WebSocketServer;
 import org.java_websocket.handshake.ClientHandshake;
@@ -8,23 +9,27 @@ import org.java_websocket.WebSocket;
 import java.net.InetSocketAddress;
 import java.util.*;
 /**
- * This class represents the server. Pretty much fully replaced the older version.
+ * This class represents the server. 
+ * 
+ * Comms between Server/Client: JSON
+ * Server translates JSON to DuelAct
+ * Gamelogic handled via the DuelActs in Battle
  * 
  * Utilizes java-websocket-1.6.0.jar 
  * See .vscode/settings.json for more info
- * @version 21.06.2026
+ * @version 30.06.2026
  */
 public class Server extends WebSocketServer{
     
     //playerlist
     private static class Player{
         WebSocket conn;
-        String move;
+        PlayerState state;
     }
     private final List<Player> trainers = new ArrayList<>();
     
     //recorded actions of current round(map each socket to an action). Used in onMessage()
-    private final Map<WebSocket, String> moves = new HashMap<>();
+    private final Map<WebSocket, DuelAct> actions = new HashMap<>();
     
     /** 
      * Listen on port for communication. Inet turns portnr to a network address object
@@ -45,7 +50,10 @@ public class Server extends WebSocketServer{
             return;
         }
         // valid connection
-        trainers.add(conn);
+        Player px = new Player();
+        px.conn = conn;
+        px.state = new PlayerState(); //TODO TEAMSELECT TO BE IMPLEMENTED
+        trainers.add(px);
         conn.send("{\"type\":\"welcome!\"}");
     }
 
@@ -56,24 +64,36 @@ public class Server extends WebSocketServer{
     @Override
     public void onMessage(WebSocket conn, String msg) {
         System.out.println("Received: " + msg); //temp
-        //TODO: add logic for all available actions
-        if (msg.contains("\"type\":\"attack\"")){
-    //  ---------------------------------
-            String act = extractMove(msg); // TODO implement JSON system for msg parsing
-    //  ---------------------------------
-            moves.put(conn, act);
-            if (moves.size() == 2) { // both players have chosen an action -> calc round
-                finCurrRnd();
-            }
+        
+        //safeguard
+        if (trainers.size() != 2) return;
+
+        Message base = Json.GSON.fromJson(msg, Message.class); // get just type field
+        switch(base.type){
+            case "join": // just a join message
+                break;
+            case "attack": // this is an attack
+                AttackM atk = Json.GSON.fromJson(msg, AttackM.class); // get full attack
+                actions.put(conn, new AtkAct(atk.move)); // save battleaction to actions based on the Json
+                System.out.println(atk.move + "was cast!"); //temp!!
+                break;
+            case "switch": // this is a switch
+                SwitchM sw = Json.GSON.fromJson(msg, SwitchM.class); // get full switch
+                actions.put(conn, new SwAct(sw.slot)); // save battleaction to actions based on the Json
+                System.out.println(sw.slot + "to be sent out!"); //temp!!
+                break;
         }
-    }
+        //check resolveround condition
+        if (trainers.size() == 2 && actions.size() == 2) finCurrRnd();
+    }    
 
     /** 
      * When client disconnects: remove client from List and log disconnect.
     */
     @Override
     public void onClose(WebSocket conn, int code, String reason, boolean remote) {
-        trainers.remove(conn);
+        trainers.removeIf(Player -> Player.conn == conn);
+        actions.remove(conn);
         System.out.println("A challenger has disconnected.");
     }
 
@@ -94,13 +114,21 @@ public class Server extends WebSocketServer{
     }
     
     /**
-     * to implement:
-     * calc result of round (order based on speed and prio).
-     *  ->  mbe: Swap mon > Use item (if implemented) > Prio attack > attack.
-     * send result to both players.
-     * empty moves List.
+     * This function delegates the actual calculations to Battle.java, 
+     * then ships the update to all players.
      */
     private void finCurrRnd(){
-        // TODO implement resolving of round 
+        Player p1 = trainers.get(0);
+        Player p2 = trainers.get(1);
+        BattleState newState = Battle.resolveTurn(actions, p1.state, p2.state, p1.conn, p2.conn);
+
+        // post-calc: ship results to clients
+        String kidNamedJason = Json.GSON.toJson(newState);
+        for (Player p : trainers){ // for all players in trainer list
+            p.conn.send(kidNamedJason);
+        }
+        
+        // empty out actions for proper cycling
+        actions.clear();
     }
 }

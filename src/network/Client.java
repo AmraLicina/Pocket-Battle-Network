@@ -6,12 +6,11 @@ import org.java_websocket.handshake.ServerHandshake;
 
 import java.net.URI;
 /**
-* This class represents the client. Pretty much fully replaced the older version.
-* .IO is out.
+* This class represents the client and communicates with the server via Json messages. 
 
 * Utilizes java-websocket-1.6.0.jar 
 * See .vscode/settings.json for more info
-* @version 21.06.2026
+* @version 30.06.2026
 */
 public class Client{ 
     private WebSocketClient socket;
@@ -29,7 +28,7 @@ public class Client{
             @Override
             public void onOpen(ServerHandshake shake){
                 System.out.println("Connected to server!");
-                send("{\"type\":\"join\"}");
+                sendJoin();            
             }
             
             /** 
@@ -59,13 +58,34 @@ public class Client{
         socket.connect();
     }
 
-    /**
-    * Send a msg to the server
-    */
-    public void sendMsg(String msg){
-        socket.send(msg);
+    
+    public void sendMessage(Message msg) { // msg frame
+        socket.send(Json.GSON.toJson(msg));
     }
 
+    // Outside of fights
+    /**
+    * Send a join-msg to the server
+    */
+    public void sendJoin(){
+        sendMessage(new JoinM());
+    }
+
+    // during fights
+    /**
+    * Send an attack-msg to the server
+    */
+    public void sendAtk(String attack){
+        sendMessage(new AttackM(attack));
+    }
+
+    /**
+    * Send a switch-msg to the server
+    */
+    public void sendSwitch(int slot){
+        sendMessage(new SwitchM(slot));
+    }
+    
     /**
     * Terminate connection from server
     */
