@@ -23,8 +23,8 @@ public class StartView extends StackPane {
 
     public StartView() {
 
-        frame1 = new Image("file:resources/ui/background_frame1.jpg");
-        frame2 = new Image("file:resources/ui/background_frame2.jpg");
+        frame1 = new Image("file:resources/ui/background_frame1.png");
+        frame2 = new Image("file:resources/ui/background_frame2.png");
 
         background = new ImageView(frame1);
 
@@ -126,8 +126,8 @@ public class StartView extends StackPane {
 
         //  Klick Events
         startBtn.setOnMouseClicked(e -> {
-            System.out.println("START");
-            // WICHTIG: später zur BattleView wechseln                 <------- !!
+        CharacterSelectView characterSelect = new CharacterSelectView();
+        getScene().setRoot(characterSelect);
         });
 
         quitBtn.setOnMouseClicked(e -> {
