@@ -280,7 +280,7 @@ public class CharacterSelectView extends Pane {
     private void setupInfoBox() {
         Font pixelFont = Font.loadFont(
             "file:resources/fonts/pixel_text.ttf",
-            16
+            14
         );
 
         Font pixelFontTitle = Font.loadFont(
@@ -334,7 +334,7 @@ public class CharacterSelectView extends Pane {
         attack1Text = new Text();
         attack1Text.setFont(pixelFont);
         attack1Text.setFill(Color.web("#4B2E83"));
-        attack1Text.setLayoutX(45);
+        attack1Text.setLayoutX(38);
         attack1Text.setLayoutY(278);
 
         attack2Text = new Text();
@@ -346,7 +346,7 @@ public class CharacterSelectView extends Pane {
         attack3Text = new Text();
         attack3Text.setFont(pixelFont);
         attack3Text.setFill(Color.web("#4B2E83"));
-        attack3Text.setLayoutX(45);
+        attack3Text.setLayoutX(38);
         attack3Text.setLayoutY(330);
 
         infoBox.getChildren().addAll(infoPanel, infoSprite, nameText, typeText, hpText, energyText, speedText, attack1Text, attack2Text, attack3Text);
