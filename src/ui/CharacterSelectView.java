@@ -36,8 +36,12 @@ public class CharacterSelectView extends Pane {
     private ImageView infoSprite;
     private Text nameText;
     private Text typeText;
-    private Text statsText;
-    private Text attacksText;
+    private Text hpText;
+    private Text energyText;
+    private Text speedText;
+    private Text attack1Text;
+    private Text attack2Text;
+    private Text attack3Text;
 
     private static class PokemonSlot {
         final String id;
@@ -275,8 +279,8 @@ public class CharacterSelectView extends Pane {
 
     private void setupInfoBox() {
         Font pixelFont = Font.loadFont(
-            "file:resources/fonts/PressStart2P.ttf",
-            10
+            "file:resources/fonts/pixel_text.ttf",
+            16
         );
 
         Font pixelFontTitle = Font.loadFont(
@@ -288,42 +292,66 @@ public class CharacterSelectView extends Pane {
 
         Image panel = new Image(BASE + "character_select/pokemon_info_panel.png");
         infoPanel = new ImageView(panel);
-        infoPanel.setFitWidth(220);
+        infoPanel.setFitWidth(300);
         infoPanel.setPreserveRatio(true);
 
         infoSprite = new ImageView();
-        infoSprite.setFitWidth(55);
+        infoSprite.setFitWidth(65);
         infoSprite.setPreserveRatio(true);
-        infoSprite.setLayoutX(10);
-        infoSprite.setLayoutY(35);
+        infoSprite.setLayoutX(43);
+        infoSprite.setLayoutY(60);
 
         nameText = new Text();
         nameText.setFont(pixelFontTitle);
         nameText.setFill(Color.web("#4B2E83"));
-        nameText.setLayoutX(80);
-        nameText.setLayoutY(25);
+        nameText.setLayoutX(180);
+        nameText.setLayoutY(75);
 
         typeText = new Text();
-        nameText.setFont(pixelFontTitle);
+        typeText.setFont(pixelFont);
         typeText.setFill(Color.web("#4B2E83"));
-        typeText.setLayoutX(80);
-        typeText.setLayoutY(45);
+        typeText.setLayoutX(194);
+        typeText.setLayoutY(113);
 
-        statsText = new Text();
-        nameText.setFont(pixelFontTitle);
-        statsText.setFill(Color.web("#4B2E83"));
-        statsText.setLayoutX(80);
-        statsText.setLayoutY(70);
+        hpText = new Text();
+        hpText.setFont(pixelFont);
+        hpText.setFill(Color.web("#4B2E83"));
+        hpText.setLayoutX(238);
+        hpText.setLayoutY(158);
 
-        attacksText = new Text();
-        nameText.setFont(pixelFontTitle);
-        attacksText.setFill(Color.web("#4B2E83"));
-        attacksText.setLayoutX(80);
-        attacksText.setLayoutY(150);
+        energyText = new Text();
+        energyText.setFont(pixelFont);
+        energyText.setFill(Color.web("#4B2E83"));
+        energyText.setLayoutX(238);
+        energyText.setLayoutY(182);
 
-        infoBox.getChildren().addAll(infoPanel, infoSprite, nameText, typeText, statsText, attacksText);
+        speedText = new Text();
+        speedText.setFont(pixelFont);
+        speedText.setFill(Color.web("#4B2E83"));
+        speedText.setLayoutX(238);
+        speedText.setLayoutY(205);
+
+        attack1Text = new Text();
+        attack1Text.setFont(pixelFont);
+        attack1Text.setFill(Color.web("#4B2E83"));
+        attack1Text.setLayoutX(45);
+        attack1Text.setLayoutY(278);
+
+        attack2Text = new Text();
+        attack2Text.setFont(pixelFont);
+        attack2Text.setFill(Color.web("#4B2E83"));
+        attack2Text.setLayoutX(165);
+        attack2Text.setLayoutY(278);
+
+        attack3Text = new Text();
+        attack3Text.setFont(pixelFont);
+        attack3Text.setFill(Color.web("#4B2E83"));
+        attack3Text.setLayoutX(45);
+        attack3Text.setLayoutY(330);
+
+        infoBox.getChildren().addAll(infoPanel, infoSprite, nameText, typeText, hpText, energyText, speedText, attack1Text, attack2Text, attack3Text);
         infoBox.setLayoutX(20);
-        infoBox.setLayoutY(20);
+        infoBox.setLayoutY(150);
 
         getChildren().add(infoBox);
     }
@@ -338,19 +366,17 @@ public class CharacterSelectView extends Pane {
         infoBox.setVisible(true);
 
         nameText.setText(p.getName());
-        typeText.setText("Type: " + p.getType());
-        statsText.setText(
-            "HP: " + p.getMaxHP() +
-            "\nSpeed: " + p.getSpeed() +
-            "\nEnergy: " + p.getMaxEn()
-        );
+        typeText.setText("" + p.getType());
+
+        hpText.setText("" + p.getMaxHP());
+        energyText.setText("" + p.getMaxEn());
+        speedText.setText("" + p.getSpeed());
 
         Attack[] attacks = p.getAttacks();
-        attacksText.setText(
-            attacks[0].getName() + "\n" +
-            attacks[1].getName() + "\n" +
-            attacks[2].getName()
-        );
+
+        attack1Text.setText(attacks[0].getName());
+        attack2Text.setText(attacks[1].getName());
+        attack3Text.setText(attacks[2].getName());
 
         infoSprite.setImage(new Image(
             BASE + "pokemon/" + slot.type + "/" + slot.id + "/" + slot.id + "_pose1.png"
