@@ -9,11 +9,17 @@ import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
+import javafx.scene.text.Text;
+import javafx.scene.text.Font;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import model.Pokemon;
+import model.Pokedex;
+import model.Attack;
 
 public class CharacterSelectView extends Pane {
 
@@ -22,6 +28,16 @@ public class CharacterSelectView extends Pane {
 
     private static final double IMAGE_WIDTH = 320;
     private static final double IMAGE_HEIGHT = 180;
+
+    private ImageView infoPanel;
+
+
+    private Pane infoBox;
+    private ImageView infoSprite;
+    private Text nameText;
+    private Text typeText;
+    private Text statsText;
+    private Text attacksText;
 
     private static class PokemonSlot {
         final String id;
@@ -72,6 +88,7 @@ public class CharacterSelectView extends Pane {
         }
 
         setupReadyButton();
+        setupInfoBox();
     }
 
     private void defineSlots() {
@@ -130,8 +147,20 @@ public class CharacterSelectView extends Pane {
 
         getChildren().addAll(highlight, clickArea);
 
-        clickArea.setOnMouseEntered(e -> highlight.setVisible(true));
-        clickArea.setOnMouseExited(e -> highlight.setVisible(slot.selected));
+        // clickArea.setOnMouseEntered(e -> highlight.setVisible(true));
+        // clickArea.setOnMouseExited(e -> highlight.setVisible(slot.selected));
+
+        // clickArea.setOnMouseClicked(e -> toggleSelection(slot));
+        
+        clickArea.setOnMouseEntered(e -> {
+            highlight.setVisible(true);
+            showPokemonInfo(slot);
+        });
+
+        clickArea.setOnMouseExited(e -> {
+            highlight.setVisible(slot.selected);
+            infoBox.setVisible(false);
+        });
 
         clickArea.setOnMouseClicked(e -> toggleSelection(slot));
     }
@@ -229,12 +258,102 @@ public class CharacterSelectView extends Pane {
     }
 
     private void onReadyClicked() {
-    System.out.println("Ready geklickt, ausgewählt: ");
-    for (PokemonSlot slot : selectedSlots) {
-        System.out.println(" - " + slot.id);
+        if (selectedSlots.size() != MAX_SELECTION) {
+            System.out.println("Bitte genau 3 Pokemon auswählen.");
+            return;
+        }
+
+        System.out.println("Ready geklickt, ausgewählt: ");
+        for (PokemonSlot slot : selectedSlots) {
+            System.out.println(" - " + slot.id);
+        }
+
+        MapSelectView mapSelect = new MapSelectView();
+        getScene().setRoot(mapSelect);
     }
 
-    MapSelectView mapSelect = new MapSelectView();
-    getScene().setRoot(mapSelect);
+
+    private void setupInfoBox() {
+        Font pixelFont = Font.loadFont(
+            "file:resources/fonts/PressStart2P.ttf",
+            10
+        );
+
+        Font pixelFontTitle = Font.loadFont(
+            "file:resources/fonts/PressStart2P.ttf",
+            14
+        );
+        infoBox = new Pane();
+        infoBox.setVisible(false);
+
+        Image panel = new Image(BASE + "character_select/pokemon_info_panel.png");
+        infoPanel = new ImageView(panel);
+        infoPanel.setFitWidth(220);
+        infoPanel.setPreserveRatio(true);
+
+        infoSprite = new ImageView();
+        infoSprite.setFitWidth(55);
+        infoSprite.setPreserveRatio(true);
+        infoSprite.setLayoutX(10);
+        infoSprite.setLayoutY(35);
+
+        nameText = new Text();
+        nameText.setFont(pixelFontTitle);
+        nameText.setFill(Color.web("#4B2E83"));
+        nameText.setLayoutX(80);
+        nameText.setLayoutY(25);
+
+        typeText = new Text();
+        nameText.setFont(pixelFontTitle);
+        typeText.setFill(Color.web("#4B2E83"));
+        typeText.setLayoutX(80);
+        typeText.setLayoutY(45);
+
+        statsText = new Text();
+        nameText.setFont(pixelFontTitle);
+        statsText.setFill(Color.web("#4B2E83"));
+        statsText.setLayoutX(80);
+        statsText.setLayoutY(70);
+
+        attacksText = new Text();
+        nameText.setFont(pixelFontTitle);
+        attacksText.setFill(Color.web("#4B2E83"));
+        attacksText.setLayoutX(80);
+        attacksText.setLayoutY(150);
+
+        infoBox.getChildren().addAll(infoPanel, infoSprite, nameText, typeText, statsText, attacksText);
+        infoBox.setLayoutX(20);
+        infoBox.setLayoutY(20);
+
+        getChildren().add(infoBox);
+    }
+
+    private void showPokemonInfo(PokemonSlot slot) {
+        Pokemon p = Pokedex.getPokemonById(slot.id);
+
+        if (p == null) {
+            return;
+        }
+
+        infoBox.setVisible(true);
+
+        nameText.setText(p.getName());
+        typeText.setText("Type: " + p.getType());
+        statsText.setText(
+            "HP: " + p.getMaxHP() +
+            "\nSpeed: " + p.getSpeed() +
+            "\nEnergy: " + p.getMaxEn()
+        );
+
+        Attack[] attacks = p.getAttacks();
+        attacksText.setText(
+            attacks[0].getName() + "\n" +
+            attacks[1].getName() + "\n" +
+            attacks[2].getName()
+        );
+
+        infoSprite.setImage(new Image(
+            BASE + "pokemon/" + slot.type + "/" + slot.id + "/" + slot.id + "_pose1.png"
+        ));
     }
 }
