@@ -5,6 +5,7 @@ package model;
 */
 
 public class Pokemon {
+    private String id;
     private String name;
     private Type type;
     private int maxHP;
@@ -15,7 +16,8 @@ public class Pokemon {
     private int energyRegen;
     private Attack[] attacks;
 
-    public Pokemon(String name, Type type, int maxHP, Attack[] attacks, int speed, int energy, int regen){
+    public Pokemon(String id, String name, Type type, int maxHP, Attack[] attacks, int speed, int energy, int regen){
+        this.id = id;
         this.name = name;
         this.type = type;
         this.maxHP = maxHP;
@@ -27,6 +29,9 @@ public class Pokemon {
         this.energyRegen = regen;
     }
 
+    public String getId(){
+        return id;
+    }
     public String getName(){
         return name;
     }
