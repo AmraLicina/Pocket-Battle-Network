@@ -11,26 +11,32 @@ public class Pokedex { // Robin: Habe paar Ideen als Kommentare geschrieben ^^
              */
 
             /*Fairy*/
-            new Pokemon("Lumi", Type.FAIRY, 100, new Attack[]{
-                new Attack("Fairy Dust", Type.FAIRY, 20),
-                new Attack("Moonspark", Type.FAIRY, 30),
-                new Attack("Star Beam", Type.FAIRY, 40),
-                new Attack("Shadow Wink", Type.DARK, 25)
-            }),
+            new Pokemon("fairy1", "Lumi", Type.FAIRY, 100, new Attack[]{
+                new Attack("Fairy Dust", Type.FAIRY, 20, 10, false),
+                new Attack("Shadow Wink", Type.DARK, 25, 15, false),
+                new Attack("Star Beam", Type.FAIRY, 40, 30, false)
+            }, 80, 100, 15),
 
-            new Pokemon(null, Type.FAIRY, 0, new Attack[]{
-                new Attack("Glimmer", Type.FAIRY, 20),
-                new Attack("Starlight", Type.FAIRY, 0),
-                new Attack(null, null, 0) 
+            new Pokemon("fairy2", "name", Type.FAIRY, 100, new Attack[]{
+                new Attack("Glimmer", Type.FAIRY, 20, 10, false),
+                new Attack("Moonspark", Type.FAIRY, 30, 20, false),
+                new Attack("Starlight", Type.FAIRY, 40, 30, false) 
 
-            }),
+            },80, 100, 15),
 
-            new Pokemon(null, Type.FAIRY, 0, new Attack[]{
-                new Attack("Magic Kiss", Type.FAIRY, 15),
-                new Attack(null, Type.FAIRY, 0),
-                new Attack(null, null, 0)
+            new Pokemon("fairy3","XXXX", Type.FAIRY, 0, new Attack[]{
+                new Attack("Magic Kiss", Type.FAIRY, 15, 10, false),
+                new Attack("XXX", Type.FAIRY, 25, 20, false),
+                new Attack("XXX", Type.FAIRY, 40, 30, false)
 
-            }),
+            }, 80, 100, 15),
+
+            new Pokemon("fairy4", "XXXX", Type.FAIRY, 0, new Attack[]{
+                new Attack("XXXX", Type.FAIRY, 15, 5, false),
+                new Attack("XXXX", Type.FAIRY, 30, 20, false),
+                new Attack("XXXX", Type.FAIRY, 45, 35, false)
+
+            }, 80, 100, 15),
 
             /**
              *  "Riptide", Type.WATER, 25 (Prio-attack)
@@ -39,26 +45,33 @@ public class Pokedex { // Robin: Habe paar Ideen als Kommentare geschrieben ^^
              */
 
             /*Water*/
-            new Pokemon("Pochi", Type.WATER, 90, new Attack[]{
-                new Attack("Bubbles", Type.WATER, 20),
-                new Attack("Wave Crash", Type.WATER, 30),
-                new Attack("Tsunami", Type.WATER, 40)
+            new Pokemon("water1", "Pochi", Type.WATER, 90, new Attack[]{
+                new Attack("Bubbles", Type.WATER, 20, 10, false),
+                new Attack("Wave Crash", Type.WATER, 30, 20, false),
+                new Attack("Tsunami", Type.WATER, 40, 30, false)
 
-            }),
+            },  80, 100, 15),
 
-            new Pokemon("Kyumi", Type.WATER, 0, new Attack[]{
-                new Attack(null, Type.WATER, 0),
-                new Attack(null, Type.WATER, 0),
-                new Attack(null, Type.WATER, 0)
+            new Pokemon("water2", "Kyumi", Type.WATER, 0, new Attack[]{
+                new Attack("XXXX", Type.WATER, 0, 0, false),
+                new Attack("XXXX", Type.WATER, 0, 0, false),
+                new Attack("XXXX", Type.WATER, 0, 0, false)
 
-            }),
+            },80, 100, 15),
 
-            new Pokemon(null, Type.WATER, 0, new Attack[]{
-                new Attack(null, Type.WATER, 0),
-                new Attack(null, Type.WATER, 0),
-                new Attack(null, null, 0)
+            new Pokemon("water3", "XXXX", Type.WATER, 0, new Attack[]{
+                new Attack("XXXX", Type.WATER, 0, 0, false),
+                new Attack("XXXX", Type.WATER, 0, 0, false),
+                new Attack("XXXX", Type.WATER, 0, 0, false)
 
-            }),
+            }, 80, 100, 15),
+
+            new Pokemon("water4", "XXXX", Type.WATER, 0, new Attack[]{
+                new Attack("XXXX", Type.WATER, 0, 0, false),
+                new Attack("XXXX", Type.WATER, 0, 0, false),
+                new Attack("XXXX", Type.WATER, 0, 0, false)
+
+            }, 80, 100, 15),
 
             /** 
              * "Umbra"
@@ -69,27 +82,36 @@ public class Pokedex { // Robin: Habe paar Ideen als Kommentare geschrieben ^^
             */
 
             /*Dark*/
-            new Pokemon("Noctra", Type.DARK, 100, new Attack[]{
-                new Attack("Nightfall", Type.DARK, 15),
-                new Attack("Curse", Type.DARK, 30),
-                new Attack("Fire Spark", Type.FIRE, 20)
+            new Pokemon("dark1", "Noctra", Type.DARK, 100, new Attack[]{
+                new Attack("Nightfall", Type.DARK, 15, 5, false),
+                new Attack("Curse", Type.DARK, 30, 20, false),
+                new Attack("Fire Spark", Type.FIRE, 20, 10, false)
 
-            }),
+            }, 80, 100, 15),
 
-            new Pokemon(null, Type.DARK, 0, new Attack[]{
-                new Attack("Phantom", Type.DARK, 0),
-                new Attack(null, Type.DARK, 0),
-                new Attack(null, null, 0)
+            new Pokemon("dark2", "XXXX", Type.DARK, 0, new Attack[]{
+                new Attack("Phantom", Type.DARK, 0, 0, false),
+                new Attack("XXXX", Type.DARK, 0, 0, false),
+                new Attack("XXXX", Type.DARK, 0, 0, false)
 
-            }),
+            },80,100, 15),
 
-            new Pokemon(null, Type.DARK, 0, new Attack[]{ 
-                new Attack(null, Type.DARK, 0),
-                new Attack(null, Type.DARK, 0),
-                new Attack(null, null, 0)
+            new Pokemon("dark3", "XXXX", Type.DARK, 0, new Attack[]{
+                new Attack("Phantom", Type.DARK, 0, 0, false),
+                new Attack("XXXX", Type.DARK, 0, 0, false),
+                new Attack("XXXX", Type.DARK, 0, 0, false)
 
-            }),
-            
+            },80,100, 15),
+
+
+            new Pokemon("dark4", "XXXX", Type.DARK, 0, new Attack[]{
+                new Attack("Phantom", Type.DARK, 0, 0, false),
+                new Attack("XXXX", Type.DARK, 0, 0, false),
+                new Attack("XXXX", Type.DARK, 0, 0, false)
+
+            },80,100, 15),
+
+
             /** 
              * "Molterra"
              * "Magmite"
@@ -99,26 +121,33 @@ public class Pokedex { // Robin: Habe paar Ideen als Kommentare geschrieben ^^
             */
 
             /*Fire*/ 
-            new Pokemon(null, Type.FIRE, 0, new Attack[]{
-                new Attack("Fire Ball", Type.FIRE, 10),
-                new Attack("Inferno", Type.FIRE, 50),
-                new Attack(null, null, 0)
+            new Pokemon("fire1", "XXXX", Type.FIRE, 0, new Attack[]{
+                new Attack("Fire Ball", Type.FIRE, 10, 5, false),
+                new Attack("Inferno", Type.FIRE, 50, 40, false),
+                new Attack("XXXX", Type.FIRE, 0, 0, false)
 
-            }),
+            }, 80, 100, 15),
 
-            new Pokemon(null, Type.FIRE, 0, new Attack[]{
-                new Attack("null", Type.FIRE, 0),
-                new Attack(null, Type.FIRE, 0),
-                new Attack(null, null, 0)
+            new Pokemon("fire2", "XXXX", Type.FIRE, 0, new Attack[]{
+                new Attack("XXXX", Type.FIRE, 0, 0, false),
+                new Attack("XXXX", Type.FIRE, 0, 0, false),
+                new Attack("XXXX", Type.FIRE, 0, 0, false)
 
-            }),
+            }, 80, 100, 15),
 
-            new Pokemon(null, Type.FIRE, 0, new Attack[]{ 
-                new Attack(null, Type.FIRE, 0),
-                new Attack(null, Type.FIRE, 0),
-                new Attack(null, null, 0)
+            new Pokemon("fire3", "XXXX", Type.FIRE, 0, new Attack[]{
+                new Attack("XXXX", Type.FIRE, 0, 0, false),
+                new Attack("XXXX", Type.FIRE, 0, 0, false),
+                new Attack("XXXX", Type.FIRE, 0, 0, false)
 
-            }),
+            }, 80, 100, 15),
+
+            new Pokemon("fire4", "XXXX", Type.FIRE, 0, new Attack[]{
+                new Attack("XXXX", Type.FIRE, 0, 0, false),
+                new Attack("XXXX", Type.FIRE, 0, 0, false),
+                new Attack("XXXX", Type.FIRE, 0, 0, false)
+
+            }, 80, 100, 15),
 
             /**
              * "Sprout"
@@ -129,28 +158,44 @@ public class Pokedex { // Robin: Habe paar Ideen als Kommentare geschrieben ^^
              */
 
             /*Grass*/
-            new Pokemon("Leafy", Type.GRASS, 95, new Attack[]{
-                new Attack("Vines", Type.GRASS, 15),
-                new Attack("Spores", Type.GRASS, 0),
-                new Attack(null, null, 0)
+            new Pokemon("grass1","Leafy", Type.GRASS, 95, new Attack[]{
+                new Attack("Vines", Type.GRASS, 15, 5, false),
+                new Attack("Spores", Type.GRASS, 0, 0, false),
+                new Attack("XXXX", Type.GRASS, 0, 0, false)
 
-            }),
+            }, 80, 100, 15),
 
-            new Pokemon(null, Type.GRASS, 0, new Attack[]{
-                new Attack(null, Type.GRASS, 0),
-                new Attack(null, Type.GRASS, 0),
-                new Attack(null, null, 0)
+            new Pokemon("grass2", "XXXX", Type.GRASS, 0, new Attack[]{
+                new Attack("XXXX", Type.GRASS, 0, 0, false),
+                new Attack("XXXX", Type.GRASS, 0, 0, false),
+                new Attack("XXXX", Type.GRASS, 0, 0, false)
 
-            }),
+            }, 80, 100, 15),
 
-            new Pokemon(null, Type.GRASS, 0, new Attack[]{
-                new Attack(null, Type.GRASS, 0),
-                new Attack(null, Type.GRASS, 0),
-                new Attack(null, null, 0)
+            new Pokemon("grass3", "XXXX", Type.GRASS, 0, new Attack[]{
+                new Attack("XXXX", Type.GRASS, 0, 0, false),
+                new Attack("XXXX", Type.GRASS, 0, 0, false),
+                new Attack("XXXX", Type.GRASS, 0, 0, false)
 
-            })
+            }, 80, 100, 15),
+
+            new Pokemon("grass4", "XXXX", Type.GRASS, 0, new Attack[]{
+                new Attack("XXXX", Type.GRASS, 0, 0, false),
+                new Attack("XXXX", Type.GRASS, 0, 0, false),
+                new Attack("XXXX", Type.GRASS, 0, 0, false)
+
+            }, 80, 100, 15),
         };
 
         
+    }
+
+    public static Pokemon getPokemonById(String id) {
+        for (Pokemon p : getAllPokemon()) {
+            if (p.getId().equals(id)) {
+                return p;
+            }
+        }
+        return null;
     }
 }
