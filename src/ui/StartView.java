@@ -22,6 +22,13 @@ public class StartView extends StackPane {
     private boolean toggle = false;
 
     public StartView() {
+        javafx.scene.media.AudioClip clickSound = new javafx.scene.media.AudioClip(
+            new java.io.File("resources/sounds/start_button_click_sound.mp3").toURI().toString()
+        );
+
+        javafx.scene.media.AudioClip buttonSound = new javafx.scene.media.AudioClip(
+            new java.io.File("resources/sounds/generic_button_sound.mp3").toURI().toString()
+        );
 
         frame1 = new Image("file:resources/ui/background_frame1.png");
         frame2 = new Image("file:resources/ui/background_frame2.png");
@@ -126,8 +133,9 @@ public class StartView extends StackPane {
 
         //  Klick Events
         startBtn.setOnMouseClicked(e -> {
-        CharacterSelectView characterSelect = new CharacterSelectView();
-        getScene().setRoot(characterSelect);
+            clickSound.play();
+            CharacterSelectView characterSelect = new CharacterSelectView();
+            getScene().setRoot(characterSelect);
         });
 
         quitBtn.setOnMouseClicked(e -> {

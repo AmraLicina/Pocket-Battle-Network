@@ -23,6 +23,10 @@ import model.Attack;
 
 public class CharacterSelectView extends Pane {
 
+    private final javafx.scene.media.AudioClip buttonSound = new javafx.scene.media.AudioClip(
+        new java.io.File("resources/sounds/generic_button_sound.mp3").toURI().toString()
+    );
+
     private static final int MAX_SELECTION = 3;
     private static final String BASE = "file:resources/";
 
@@ -30,7 +34,6 @@ public class CharacterSelectView extends Pane {
     private static final double IMAGE_HEIGHT = 180;
 
     private ImageView infoPanel;
-
 
     private Pane infoBox;
     private ImageView infoSprite;
@@ -151,11 +154,6 @@ public class CharacterSelectView extends Pane {
 
         getChildren().addAll(highlight, clickArea);
 
-        // clickArea.setOnMouseEntered(e -> highlight.setVisible(true));
-        // clickArea.setOnMouseExited(e -> highlight.setVisible(slot.selected));
-
-        // clickArea.setOnMouseClicked(e -> toggleSelection(slot));
-        
         clickArea.setOnMouseEntered(e -> {
             highlight.setVisible(true);
             showPokemonInfo(slot);
@@ -170,6 +168,8 @@ public class CharacterSelectView extends Pane {
     }
 
     private void toggleSelection(PokemonSlot slot) {
+
+        buttonSound.play();
 
         if (slot.selected) {
             slot.selected = false;
@@ -203,9 +203,9 @@ public class CharacterSelectView extends Pane {
                 widthProperty().multiply(pos[0] / IMAGE_WIDTH).subtract(circleSprite.fitWidthProperty().divide(2))
         );
         circleSprite.yProperty().bind(
-        widthProperty().multiply(pos[1] / IMAGE_WIDTH)
-            .subtract(circleSprite.fitWidthProperty().divide(2))
-            .subtract(widthProperty().multiply(15.0 / IMAGE_WIDTH))
+            widthProperty().multiply(pos[1] / IMAGE_WIDTH)
+                .subtract(circleSprite.fitWidthProperty().divide(2))
+                .subtract(widthProperty().multiply(15.0 / IMAGE_WIDTH))
         );
 
         Timeline idleAnim = new Timeline(
@@ -267,6 +267,8 @@ public class CharacterSelectView extends Pane {
             return;
         }
 
+        buttonSound.play();
+
         System.out.println("Ready geklickt, ausgewählt: ");
         for (PokemonSlot slot : selectedSlots) {
             System.out.println(" - " + slot.id);
@@ -275,7 +277,6 @@ public class CharacterSelectView extends Pane {
         MapSelectView mapSelect = new MapSelectView();
         getScene().setRoot(mapSelect);
     }
-
 
     private void setupInfoBox() {
         Font pixelFont = Font.loadFont(

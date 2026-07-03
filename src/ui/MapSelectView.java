@@ -11,6 +11,10 @@ import java.util.List;
 
 public class MapSelectView extends Pane {
 
+    private final javafx.scene.media.AudioClip buttonSound = new javafx.scene.media.AudioClip(
+        new java.io.File("resources/sounds/generic_button_sound.mp3").toURI().toString()
+    );
+
     private static final String BASE = "file:resources/map_select/";
 
     private static final double IMAGE_WIDTH = 320;
@@ -72,7 +76,7 @@ public class MapSelectView extends Pane {
 
     private void addMapSlotToScreen(MapSlot slot) {
 
-        //Unsichtbare Klickfläche über der Map
+        // Unsichtbare Klickfläche über der Map
         Rectangle clickArea = new Rectangle();
         clickArea.setFill(Color.TRANSPARENT);
         clickArea.widthProperty().bind(widthProperty().multiply(slot.w / IMAGE_WIDTH));
@@ -80,7 +84,7 @@ public class MapSelectView extends Pane {
         clickArea.xProperty().bind(widthProperty().multiply(slot.x / IMAGE_WIDTH));
         clickArea.yProperty().bind(widthProperty().multiply(slot.y / IMAGE_WIDTH));
 
-        //Schwarzes Overlay (anfangs unsichtbar)
+        // Schwarzes Overlay (anfangs unsichtbar)
         Rectangle darkOverlay = new Rectangle();
         darkOverlay.setFill(Color.rgb(0, 0, 0, 0.5));
         darkOverlay.setMouseTransparent(true);
@@ -92,7 +96,7 @@ public class MapSelectView extends Pane {
 
         slot.darkOverlay = darkOverlay;
 
-        //Bestätigen-Button
+        // Bestätigen-Button
         ImageView confirmButton = new ImageView(buttonNormal);
         confirmButton.setMouseTransparent(false);
         confirmButton.setVisible(false);
@@ -114,10 +118,10 @@ public class MapSelectView extends Pane {
 
         getChildren().addAll(clickArea, darkOverlay, confirmButton);
 
-        //Klick auf die Map: Auswahl setzen
+        // Klick auf die Map: Auswahl setzen
         clickArea.setOnMouseClicked(e -> selectMap(slot));
 
-        //Klick auf den Bestätigen-Button
+        // Klick auf den Bestätigen-Button
         confirmButton.setOnMousePressed(e -> confirmButton.setImage(buttonPressed));
         confirmButton.setOnMouseReleased(e -> {
             confirmButton.setImage(buttonNormal);
@@ -126,6 +130,8 @@ public class MapSelectView extends Pane {
     }
 
     private void selectMap(MapSlot slot) {
+
+        buttonSound.play();
 
         if (selectedMap != null && selectedMap != slot) {
             selectedMap.selected = false;
@@ -141,6 +147,7 @@ public class MapSelectView extends Pane {
     }
 
     private void onMapConfirmed(MapSlot slot) {
+        buttonSound.play();
         System.out.println("Map bestätigt: " + slot.id);
         // hier später: Wechsel zur BattleView / Netzwerk-Übergabe
     }
