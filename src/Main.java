@@ -16,6 +16,7 @@ public class Main extends Application {
         stage.setScene(scene);
         stage.setTitle("Pokemon Start Screen");
         stage.getIcons().add(new Image("file:resources/app_icon/icon.png"));
+        MusicManager.play("resources/sounds/menu_music.wav");
         stage.show();
     }
 
