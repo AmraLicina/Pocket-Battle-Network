@@ -45,6 +45,7 @@ public class CharacterSelectView extends Pane {
     private Text attack1Text;
     private Text attack2Text;
     private Text attack3Text;
+    private Text attack4Text;
 
     private static class PokemonSlot {
         final String id;
@@ -350,7 +351,13 @@ public class CharacterSelectView extends Pane {
         attack3Text.setLayoutX(38);
         attack3Text.setLayoutY(330);
 
-        infoBox.getChildren().addAll(infoPanel, infoSprite, nameText, typeText, hpText, energyText, speedText, attack1Text, attack2Text, attack3Text);
+        attack4Text = new Text();
+        attack4Text.setFont(pixelFont);
+        attack4Text.setFill(Color.web("#4B2E83"));
+        attack4Text.setLayoutX(165);
+        attack4Text.setLayoutY(330);
+
+        infoBox.getChildren().addAll(infoPanel, infoSprite, nameText, typeText, hpText, energyText, speedText, attack1Text, attack2Text, attack3Text, attack4Text);
         infoBox.setLayoutX(20);
         infoBox.setLayoutY(150);
 
@@ -378,6 +385,7 @@ public class CharacterSelectView extends Pane {
         attack1Text.setText(attacks[0].getName());
         attack2Text.setText(attacks[1].getName());
         attack3Text.setText(attacks[2].getName());
+        attack4Text.setText(attacks[3].getName());
 
         infoSprite.setImage(new Image(
             BASE + "pokemon/" + slot.type + "/" + slot.id + "/" + slot.id + "_pose1.png"
