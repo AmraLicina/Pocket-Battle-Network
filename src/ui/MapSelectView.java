@@ -1,4 +1,4 @@
-package src.ui;
+package ui;
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;

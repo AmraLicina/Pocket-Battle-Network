@@ -1,4 +1,4 @@
-package src.ui;
+package ui;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;

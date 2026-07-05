@@ -1,4 +1,4 @@
-package src.model;
+package model;
 
 /**
  * @version 30.06.2026
