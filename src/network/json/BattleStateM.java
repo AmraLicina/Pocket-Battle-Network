@@ -1,4 +1,4 @@
-package network.json;
+package src.network.json;
 
 import java.util.List;
 import java.util.ArrayList;

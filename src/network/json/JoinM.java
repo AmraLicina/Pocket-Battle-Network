@@ -1,4 +1,4 @@
-package network.json;
+package src.network.json;
 
 /**
  * This produces the following json:

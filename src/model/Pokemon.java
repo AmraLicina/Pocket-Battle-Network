@@ -1,4 +1,4 @@
-package model;
+package src.model;
 
 /**
  * @version 30.06.2026
@@ -27,6 +27,20 @@ public class Pokemon {
         this.maxEnergy = energy;
         this.currEnergy = energy;
         this.energyRegen = regen;
+    }
+
+    public Pokemon(Pokemon other){ // copy constructor
+        this(
+            other.getId(),
+            other.getName(),
+            other.getType(),
+            other.getMaxHP(),
+            other.getAttacks(),
+            other.getSpeed(),
+            other.getMaxEn(),
+            other.getRegen()
+
+        );
     }
 
     public String getId(){

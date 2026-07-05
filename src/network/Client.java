@@ -1,4 +1,4 @@
-package network;
+package src.network;
 
 //java-websocket-1.6.0
 import org.java_websocket.client.WebSocketClient;
@@ -75,8 +75,8 @@ public class Client{
     /**
     * Send an attack-msg to the server
     */
-    public void sendAtk(String attack){
-        sendMessage(new AttackM(attack));
+    public void sendAtk(int slot){
+        sendMessage(new AttackM(slot));
     }
 
     /**

@@ -1,17 +1,17 @@
-package network.duelactions;
+package src.network.duelactions;
 
 /**
  * represents a stored attack move to be used in game logic
  * @version 30.06.2026
  */
 public class AtkAct implements DuelAct{
-    public String move;
+    public int slot;
 
-    public AtkAct(String move){
-        this.move = move;
+    public AtkAct(int slot){
+        this.slot = slot;
     }
 
-    public String getMove(){
-        return move;
+    public int getMove(){
+        return slot;
     }
 }

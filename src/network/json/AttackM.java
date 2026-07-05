@@ -1,4 +1,4 @@
-package network.json;
+package src.network.json;
 
 /**
  * This produces the following json:
@@ -8,10 +8,10 @@ package network.json;
  * @version 30.06.2026
  */
 public class AttackM extends Message {
-    public String move;
+    public int slot;
 
-    public AttackM(String move){
+    public AttackM(int slot){
         this.type = "attack";
-        this.move = move;
+        this.slot = slot;
     }
 }

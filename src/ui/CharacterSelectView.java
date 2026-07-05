@@ -1,4 +1,4 @@
-package ui;
+package src.ui;
 
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
@@ -17,9 +17,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import model.Pokemon;
-import model.Pokedex;
-import model.Attack;
+import src.model.Pokemon;
+import src.model.Pokedex;
+import src.model.Attack;
 
 public class CharacterSelectView extends Pane {
 

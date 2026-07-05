@@ -1,4 +1,4 @@
-package network.duelactions;
+package src.network.duelactions;
 
 /**
  * represents a stored switch move to be used in game logic

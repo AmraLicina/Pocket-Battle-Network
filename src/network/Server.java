@@ -1,6 +1,7 @@
-package network;
+package src.network;
 
 import src.gamelogic.*;
+import src.model.*;
 //java-websocket-1.6.0
 import org.java_websocket.server.WebSocketServer;
 import org.java_websocket.handshake.ClientHandshake;
@@ -25,6 +26,7 @@ public class Server extends WebSocketServer{
     private static class Player{
         WebSocket conn;
         PlayerState state;
+        boolean ready = false;
     }
     private final List<Player> trainers = new ArrayList<>();
     
@@ -57,6 +59,16 @@ public class Server extends WebSocketServer{
         conn.send("{\"type\":\"welcome!\"}");
     }
 
+    // helper for onMessage()
+    private Player getPlayer(WebSocket conn){
+        for (Player p : trainers){
+            if (p.conn == conn){
+                return p;
+            }
+        }
+        return null;
+    }
+
     /** 
      * Msg received from client: print msg, check for action and add it to moves Map. 
      * Calls finCurrRnd when bot players have selected an action (unfinished).
@@ -74,14 +86,40 @@ public class Server extends WebSocketServer{
                 break;
             case "attack": // this is an attack
                 AttackM atk = Json.GSON.fromJson(msg, AttackM.class); // get full attack
-                actions.put(conn, new AtkAct(atk.move)); // save battleaction to actions based on the Json
-                System.out.println(atk.move + "was cast!"); //temp!!
+                actions.put(conn, new AtkAct(atk.slot)); // save battleaction to actions based on the Json
+                System.out.println("Attak " + atk.slot + "was selected!"); //temp!!
                 break;
             case "switch": // this is a switch
                 SwitchM sw = Json.GSON.fromJson(msg, SwitchM.class); // get full switch
-                actions.put(conn, new SwAct(sw.slot)); // save battleaction to actions based on the Json
+                actions.put(conn, new SwAct(sw.getSlot())); // save battleaction to actions based on the Json
                 System.out.println(sw.slot + "to be sent out!"); //temp!!
                 break;
+            case "team": // team setup received, ready player
+                Player trainer = getPlayer(conn);
+                if (trainer == null) break;
+                if (trainer.ready) {
+                    conn.send("{\"type\":\"error\",\"message\":\"Team already selected.\"}");
+                    break;
+                }    
+                TeamM team = Json.GSON.fromJson(msg, TeamM.class); // get full team
+                Pokemon[] choosen = new Pokemon[team.mons.length];
+                for (int i = 0; i < team.mons.length; i++){
+                    Pokemon p = Pokedex.getPokemonById(team.mons[i]);
+                    if (p == null){ // error
+                        return;
+                    }
+                    choosen[i] = p;
+                }
+                trainer.state.team = choosen;
+                trainer.state.activeSlot = 0;
+                trainer.ready = true;
+                break;
+
+        } 
+        // stream = go through trainer list.  allMatch = if for all elements
+        boolean allrdy = trainers.size() == 2 && trainers.stream().allMatch(p -> p.ready);
+        if (allrdy){ // send to all sockets
+            broadcast("{\"type\":\"battle_start\"}");
         }
         //check resolveround condition
         if (trainers.size() == 2 && actions.size() == 2) finCurrRnd();
@@ -132,3 +170,12 @@ public class Server extends WebSocketServer{
         actions.clear();
     }
 }
+
+
+/**
+ * Typelogic nicht so effektiv
+ * Team-select / Startphase
+ * Testklasse
+ * Package/Importstruktur
+ * other stuff :)
+ */

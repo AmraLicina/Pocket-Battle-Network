@@ -1,4 +1,5 @@
-package network.duelactions;
+package src.network.duelactions;
+
 /**
  * This is just a marker for Server logic
  * @version 30.06.2026

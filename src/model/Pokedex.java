@@ -1,6 +1,6 @@
-package model;
+package src.model;
 
-public class Pokedex { // Robin: Habe paar Ideen als Kommentare geschrieben ^^
+public class Pokedex {
     public static Pokemon[] getAllPokemon(){
         return new Pokemon[]{
 
@@ -193,7 +193,7 @@ public class Pokedex { // Robin: Habe paar Ideen als Kommentare geschrieben ^^
     public static Pokemon getPokemonById(String id) {
         for (Pokemon p : getAllPokemon()) {
             if (p.getId().equals(id)) {
-                return p;
+                return new Pokemon(p);
             }
         }
         return null;
