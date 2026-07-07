@@ -52,7 +52,7 @@ public class BattleView extends Pane {
     public BattleView(String mapName, Pokemon player, Pokemon enemy) {
         pixelFont = Font.loadFont(
             Paths.get("resources/fonts/pixel_text.ttf").toAbsolutePath().toUri().toString(),
-            18
+            24
         );
         setupBackground(mapName);
         setupPokemon(player, enemy);
@@ -221,10 +221,7 @@ public class BattleView extends Pane {
         info.layoutYProperty().bind(
             bg.fitHeightProperty().divide(2).add(6)
         );
-        pixelFont = Font.loadFont(
-            Paths.get("resources/fonts/pixel_text.ttf").toAbsolutePath().toUri().toString(),
-            24
-        );
+        
         text.setFill(Color.rgb(66, 36, 69));
         text.setFont(pixelFont);
         
