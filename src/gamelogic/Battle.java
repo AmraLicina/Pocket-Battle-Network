@@ -1,9 +1,9 @@
-package src.gamelogic;
+package gamelogic;
 
-import src.network.duelactions.*;
+import network.duelactions.*;
 import org.java_websocket.*;
-import src.network.json.*;
-import src.model.*;
+import network.json.*;
+import model.*;
 import java.util.*;
 
 /**

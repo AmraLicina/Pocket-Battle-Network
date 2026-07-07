@@ -1,6 +1,6 @@
-package src.gamelogic;
+package gamelogic;
 
-import src.model.Pokemon;
+import model.Pokemon;
 
 /**
  * No longer making new mons. One set of mons with one being active

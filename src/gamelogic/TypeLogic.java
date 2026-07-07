@@ -1,6 +1,6 @@
-package src.gamelogic;
+package gamelogic;
 
-import src.model.Type;
+import model.Type;
 
 public class TypeLogic {
     public static double getMuliplier(Type attacker, Type defender){
