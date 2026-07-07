@@ -189,7 +189,7 @@ public class BattleView extends Pane {
         attackMenu = new ImageView(loadImage("resources/battle_ui/attack_screen.png"));
         attackMenu.setPreserveRatio(false);
 
-        attackMenu.fitWidthProperty().bind(widthProperty().multiply(0.52));
+        attackMenu.fitWidthProperty().bind(widthProperty().multiply(0.50));
         attackMenu.fitHeightProperty().bind(heightProperty().multiply(0.28));
 
         attackMenu.xProperty().bind(widthProperty().multiply(0.00));
@@ -200,10 +200,10 @@ public class BattleView extends Pane {
         Attack[] attacks = player.getAttacks();
 
         getChildren().addAll(
-            createAttackButton(attacks[0], 0.13, 0.815),
-            createAttackButton(attacks[1], 0.37, 0.815),
-            createAttackButton(attacks[2], 0.13, 0.935),
-            createAttackButton(attacks[3], 0.37, 0.935)
+            createAttackButton(attacks[0], 0.01, 0.77),
+            createAttackButton(attacks[1], 0.25, 0.77),
+            createAttackButton(attacks[2], 0.01, 0.89),
+            createAttackButton(attacks[3], 0.25, 0.89)
         );
     }
 
@@ -215,49 +215,54 @@ public class BattleView extends Pane {
 
         ImageView bg = new ImageView(normalImg);
         bg.setPreserveRatio(false);
-        bg.fitWidthProperty().bind(widthProperty().multiply(0.19));
-        bg.fitHeightProperty().bind(heightProperty().multiply(0.075));
+        bg.fitWidthProperty().bind(widthProperty().multiply(0.2));
+        bg.fitHeightProperty().bind(heightProperty().multiply(0.099));
+
+        button.prefWidthProperty().bind(bg.fitWidthProperty());
+        button.prefHeightProperty().bind(bg.fitHeightProperty());
 
         Text text = new Text(attack.getName());
-        text.setFill(Color.DARKMAGENTA);
-        text.setFont(pixelFont); 
+        Text info = new Text(attack.getDamage() + "/" + attack.getCost());
+        info.setFill(Color.rgb(66, 36, 69));
+        info.setFont(Font.font(pixelFont.getFamily(), 14));
 
-        text.layoutXProperty().bind(
-        button.prefWidthProperty().divide(2)
-            .subtract(text.layoutBoundsProperty().get().getWidth() / 2)
+        info.layoutXProperty().bind(
+            bg.fitWidthProperty().subtract(65)
         );
 
+        info.layoutYProperty().bind(
+            bg.fitHeightProperty().divide(2).add(6)
+        );
+        pixelFont = Font.loadFont(
+            Paths.get("resources/fonts/pixel_text.ttf").toAbsolutePath().toUri().toString(),
+            24
+        );
+        text.setFill(Color.rgb(66, 36, 69));
+        text.setFont(pixelFont);
+        
+
+        text.setLayoutX(37);
+
         text.layoutYProperty().bind(
-            button.prefHeightProperty().divide(2).add(6)
+            bg.fitHeightProperty().divide(2).add(6)
         );
 
         button.layoutXProperty().bind(widthProperty().multiply(x));
         button.layoutYProperty().bind(heightProperty().multiply(y));
 
-        button.getChildren().add(text);
+        button.getChildren().addAll(bg, text, info);
 
-        button.setOnMousePressed(e -> {
-            button.setOpacity(0.65);
-            text.setTranslateY(2);
-        });
+        button.setOnMousePressed(e -> bg.setImage(pressedImg));
 
         button.setOnMouseReleased(e -> {
-            button.setOpacity(1.0);
-            text.setTranslateY(0);
+            bg.setImage(normalImg);
             System.out.println("Attack: " + attack.getName());
         });
 
         return button;
+
     }
 
-    private Text createAttackText(String text, double x, double y) {
-        Text attackText = new Text(text);
-        attackText.setFill(Color.WHITE);
-        attackText.setFont(pixelFont);
-        attackText.xProperty().bind(widthProperty().multiply(x));
-        attackText.yProperty().bind(heightProperty().multiply(y));
-        return attackText;
-    }
 
 
 }

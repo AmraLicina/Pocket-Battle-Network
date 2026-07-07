@@ -2,6 +2,8 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
+import model.Pokedex;
+import ui.BattleView;
 import ui.StartView;
 
 public class Main extends Application {
@@ -10,6 +12,14 @@ public class Main extends Application {
     public void start(Stage stage) {
 
         StartView root = new StartView();
+
+        //Battleview testen dann StartView root = new StartView(); auskommentieren
+        // BattleView root = new BattleView(
+        //     "forest",
+        //     Pokedex.getPokemonById("fairy1"),
+        //     Pokedex.getPokemonById("fire1")
+        // );
+
 
         Scene scene = new Scene(root, 1280, 720);
 
