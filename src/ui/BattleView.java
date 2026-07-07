@@ -2,7 +2,6 @@ package ui;
 
 import java.nio.file.Paths;
 
-import javafx.geometry.NodeOrientation;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
@@ -18,7 +17,7 @@ import model.Attack;
 //Kampfansicht
 public class BattleView extends Pane {
 
-    private static final String BASE = "file:resources/";
+    // private static final String BASE = "file:resources/";
 
     // Hintergrund
     private ImageView background;
@@ -41,21 +40,10 @@ public class BattleView extends Pane {
     // Attackenmenü
     private ImageView attackMenu;
 
-    // Buttons
-    private ImageView attackButton1;
-    private ImageView attackButton2;
-    private ImageView attackButton3;
-    private ImageView attackButton4;
-
     // Texte
     private Text playerName;
     private Text enemyName;
     // private Text attackText;
-
-    private Text attack1Text;
-    private Text attack2Text;
-    private Text attack3Text;
-    private Text attack4Text;
 
     private Font pixelFont;
 
