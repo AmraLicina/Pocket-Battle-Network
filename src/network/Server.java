@@ -1,7 +1,7 @@
-package src.network;
+package network;
 
-import src.gamelogic.*;
-import src.model.*;
+import gamelogic.*;
+import model.*;
 //java-websocket-1.6.0
 import org.java_websocket.server.WebSocketServer;
 import org.java_websocket.handshake.ClientHandshake;

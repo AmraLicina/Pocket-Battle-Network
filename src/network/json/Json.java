@@ -1,4 +1,4 @@
-package src.network.json;
+package network.json;
 
 import com.google.gson.Gson;
 

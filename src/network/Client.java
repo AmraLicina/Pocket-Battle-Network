@@ -1,4 +1,4 @@
-package src.network;
+package network;
 
 //java-websocket-1.6.0
 import org.java_websocket.client.WebSocketClient;

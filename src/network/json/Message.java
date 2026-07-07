@@ -1,4 +1,4 @@
-package src.network.json;
+package network.json;
 
 /**
  * @version 30.06.2026
