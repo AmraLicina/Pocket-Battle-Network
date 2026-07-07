@@ -138,7 +138,7 @@ public final class Battle {
         }
 
         //successful attack! New and improved using typelogic, much wow!
-        double dmgMult = TypeLogic.getMuliplier(attack.getType, act.target.getActive().getType());
+        double dmgMult = TypeLogic.getMultiplier(attack.getType(), act.target.getActive().getType());
         int damage = (int)(attack.getDamage() * dmgMult);
 
         act.caster.getActive().setEn(attack.getCost());

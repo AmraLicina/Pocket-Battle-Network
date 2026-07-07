@@ -3,7 +3,7 @@ package gamelogic;
 import model.Type;
 
 public class TypeLogic {
-    public static double getMuliplier(Type attacker, Type defender){
+    public static double getMultiplier(Type attacker, Type defender){
         //sehr effektiv
         if(attacker == Type.WATER && defender == Type.FIRE) return 2.0;
         
