@@ -46,12 +46,21 @@ public final class Battle {
         if (!ps.getActive().isDefeated()){
             return false;
         }
+
+        Pokemon fainted = ps.getActive();
+        state.events.add(fainted.getName() + " fainted!");
+
         if (!ps.hasHealthyMons()){
-            state.events.add("One team has been fully defeated. Battle over!");
-            return true;
+            return false;
         }
+
         autoSwitch(ps);
-        state.events.add(ps.getActive().getName() + "fainted! Reinforcements required!");
+
+        state.events.add(ps.getActive().getName() + " was sent out!");
+
+        state.forcedSwitch = true;
+        state.phase = BattlePhase.SWITCH_SELECT;
+
         return true;
     }
 
@@ -65,13 +74,40 @@ public final class Battle {
         List<TurnAct> actQueue = detOrder(ps1, ps2, act1, act2);
         BattleState turnResult = new BattleState();
 
+        turnResult.phase = BattlePhase.RESOLVING;
+
         for (TurnAct action : actQueue){
-            if (ps1.getActive().isDefeated() || ps2.getActive().isDefeated()) break;
-                execute(action, turnResult);
+            if (action.caster.getActive().isDefeated()){ //skip action of defeated mon
+                continue;
             }
-            if (swNeededOrLost(ps1, turnResult) || swNeededOrLost(ps2, turnResult)){
-                break;
-            }
+            execute(action, turnResult);
+        }
+        boolean p1SwNeeded = swNeededOrLost(ps1, turnResult); 
+        boolean p2SwNeeded = swNeededOrLost(ps2, turnResult);
+
+        if (!ps1.hasHealthyMons()){
+            turnResult.battleOver = true;
+            turnResult.phase = BattlePhase.FINISHED;
+            turnResult.winner = 2;
+        }        
+        if (!ps2.hasHealthyMons()){
+            turnResult.battleOver = true;
+            turnResult.phase = BattlePhase.FINISHED;
+            turnResult.winner = 1;
+        }
+
+        if (!turnResult.battleOver && (p1SwNeeded || p2SwNeeded)){
+            turnResult.playerMon = new PokemonState(ps1.getActive());
+            turnResult.targetMon = new PokemonState(ps2.getActive());
+            return turnResult;
+        }
+
+        ps1.getActive().regenEnergy();
+        ps2.getActive().regenEnergy();
+
+        turnResult.playerMon = new PokemonState(ps1.getActive());
+        turnResult.targetMon = new PokemonState(ps2.getActive());        
+
         return turnResult;        
     }
 
@@ -121,7 +157,7 @@ public final class Battle {
         SwAct sw = (SwAct) act.action;
         
         currState.events.add(act.caster.getActive().getName() + " has been recalled!");
-        act.caster.switchTo(sw.getMove());
+        act.caster.switchTo(sw.getSlot());
         currState.events.add(act.caster.getActive().getName() + " has entered the arena!");
     }
     
@@ -145,7 +181,7 @@ public final class Battle {
         act.target.getActive().Damage(damage);
 
         currState.events.add(act.caster.getActive().getName() + " cast " + attack.getName() + 
-        " against " + act.target.getActive().getName());
+        " dealing " + damage + " damage!");
 
         //attack brutally annihilated the opponent D:
         if (act.target.getActive().isDefeated()){
@@ -163,5 +199,5 @@ public final class Battle {
             doAtk(act, currState);
             return;
         }
-    }
+    } 
 }

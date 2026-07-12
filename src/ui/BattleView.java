@@ -247,7 +247,4 @@ public class BattleView extends Pane {
         return button;
 
     }
-
-
-
 }

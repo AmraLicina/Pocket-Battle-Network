@@ -14,4 +14,8 @@ public class SwitchM extends Message {
         this.type = "switch";
         this.slot = slot;
     }
+
+    public int getSlot(){
+        return slot;
+    }
 }

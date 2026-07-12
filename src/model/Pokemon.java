@@ -35,12 +35,26 @@ public class Pokemon {
             other.getName(),
             other.getType(),
             other.getMaxHP(),
-            other.getAttacks(),
+            copyAttacks(other.getAttacks()), // falls wir attacken beeinflussen
             other.getSpeed(),
             other.getMaxEn(),
             other.getRegen()
 
         );
+    }
+
+    private static Attack[] copyAttacks(Attack[] og){
+        if (og == null) return null;
+
+        Attack[] copy = new Attack[og.length];
+
+        for (int i = 0; i < og.length; i++){
+            Attack atk = og[i];
+            if (atk != null){
+                copy[i] = new Attack(atk.getName(), atk.getType(), atk.getDamage(), atk.getCost(), atk.getPrio());
+            }
+        }
+        return copy;
     }
 
     public String getId(){

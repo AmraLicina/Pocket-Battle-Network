@@ -152,7 +152,8 @@ public class Pokedex {
             new Pokemon("fire3", "Drakon", Type.FIRE, 95, new Attack[]{
                 new Attack("Dragon Fury", Type.FIRE, 20, 10, true),
                 new Attack("Meteor Blast", Type.FIRE, 45, 35, false),
-                new Attack("Fire Absorb", Type.FIRE, 35, 25, false)
+                new Attack("Fire Absorb", Type.FIRE, 35, 25, false),
+                new Attack("Spark Breath", Type.FIRE, 30, 30, false)
 
             }, 85, 100, 15),
 

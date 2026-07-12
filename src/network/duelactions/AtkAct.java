@@ -1,4 +1,4 @@
-package src.network.duelactions;
+package network.duelactions;
 
 /**
  * represents a stored attack move to be used in game logic

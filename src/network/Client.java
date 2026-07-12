@@ -5,6 +5,7 @@ import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
 
 import java.net.URI;
+import network.json.*;
 /**
 * This class represents the client and communicates with the server via Json messages. 
 
@@ -32,11 +33,61 @@ public class Client{
             }
             
             /** 
-            * Msg received from server: print msg (probably temp)
+            * Msg received from server: print msg (TODO: display result sent by server. Prob switch setup again)
             */
             @Override
             public void onMessage(String msg) {
-                System.out.println("Server: " + msg);    
+                Message base = Json.GSON.fromJson(msg, Message.class);
+                if (base == null || base.type == null) return;
+                
+                switch(base.type){
+                    case "error":
+                        ErrorM err = Json.GSON.fromJson(msg, ErrorM.class);
+                        System.out.println("Error: " + err.message);    
+                        //ShowPopup error please do another act attempt TODO
+                        break;
+                    case "both_connected":
+                        System.out.println("An Opponent appears.");
+                        break;    
+                    case "welcome":
+                        System.out.println("Server recognizes thy presence.");
+                        break;
+                    case "battle_start":
+                        System.out.println("Battle begins!");
+                        break;
+                    case "action_received":
+                        System.out.println("Action accepted");
+                        break;
+                    case "waiting_action":
+                        System.out.println("Awaiting opponent action...");
+                        break;
+                    case "battle_finished":
+                        System.out.println("Battle has concluded!");
+                        break;
+                    case "waiting":
+                        System.out.println("Waiting for opponent");
+                        break;                        
+                    default: // should be new Battlestate 
+                        try{
+                            gamelogic.BattleState state = 
+                            Json.GSON.fromJson(msg, gamelogic.BattleState.class);
+
+                            if (state != null && state.phase != null){
+                                System.out.println("Turn " + state.turn);
+                                if (state.events != null){
+                                    for (String event : state.events){
+                                        System.out.println(event);
+                                    }
+                                }
+                                System.out.println(state.playerMon.name + " HP:" + state.playerMon.hp);
+                                System.out.println(state.targetMon.name + " HP:" + state.targetMon.hp);
+                            }
+
+                        } catch (Exception e){
+                            System.out.println("Unknown message: " + msg);
+                        }
+                        break;
+                }
             }
             
             /** 
@@ -57,7 +108,7 @@ public class Client{
         };
         socket.connect();
     }
-
+ 
     
     public void sendMessage(Message msg) { // msg frame
         socket.send(Json.GSON.toJson(msg));

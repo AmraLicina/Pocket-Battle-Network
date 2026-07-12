@@ -1,4 +1,4 @@
-package src.network.duelactions;
+package network.duelactions;
 
 /**
  * This is just a marker for Server logic

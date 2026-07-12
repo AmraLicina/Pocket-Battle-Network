@@ -6,4 +6,11 @@ package network.json;
 
 public class Message { //framework for msg
     public String type;
+
+    public Message(){
+    }
+
+    public Message(String type){
+        this.type = type;
+    }
 }
