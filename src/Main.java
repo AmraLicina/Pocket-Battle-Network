@@ -5,21 +5,16 @@ import javafx.stage.Stage;
 import model.Pokedex;
 import ui.BattleView;
 import ui.StartView;
+import network.Client;
+import ui.BattleController;
+import model.Pokemon;
 
 public class Main extends Application {
 
     @Override
-    public void start(Stage stage) {
+    public void start(Stage stage) throws Exception{
 
         StartView root = new StartView();
-
-        //Battleview testen dann StartView root = new StartView(); auskommentieren
-        /* BattleView root = new BattleView(
-            "snow",
-             Pokedex.getPokemonById("fairy1"),
-             Pokedex.getPokemonById("fire1")
-         ); */
-
 
         Scene scene = new Scene(root, 1280, 720);
 
