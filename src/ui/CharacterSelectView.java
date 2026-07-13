@@ -31,7 +31,7 @@ public class CharacterSelectView extends Pane {
     private static final String BASE = "file:resources/";
 
     private static final double IMAGE_WIDTH = 320;
-    private static final double IMAGE_HEIGHT = 180;
+    // private static final double IMAGE_HEIGHT = 180;
 
     private ImageView infoPanel;
 
