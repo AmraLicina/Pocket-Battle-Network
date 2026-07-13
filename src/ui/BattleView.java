@@ -13,6 +13,7 @@ import javafx.scene.text.Font;
 
 import model.Pokemon;
 import model.Attack;
+import model.Pokedex;
 
 
 //Kampfansicht
@@ -41,6 +42,7 @@ public class BattleView extends Pane {
 
     // Attackenmenü
     private ImageView attackMenu;
+    private Pane attackButtons;
 
     // Texte
     private Text playerName;
@@ -190,12 +192,16 @@ public class BattleView extends Pane {
 
         Attack[] attacks = player.getAttacks();
 
-        getChildren().addAll(
+       attackButtons = new Pane();
+
+        attackButtons.getChildren().addAll(
             createAttackButton(attacks[0], 0, 0.01, 0.77),
-            createAttackButton(attacks[1], 1, 0.25, 0.77),
-            createAttackButton(attacks[2], 2, 0.01, 0.89),
-            createAttackButton(attacks[3], 3, 0.25, 0.89)
+            createAttackButton(attacks[1], 1,0.25, 0.77),
+            createAttackButton(attacks[2],2, 0.01, 0.89),
+            createAttackButton(attacks[3], 3,0.25, 0.89)
         );
+
+        getChildren().add(attackButtons);
     }
 
     private Pane createAttackButton(Attack attack, int slot, double x, double y) {
@@ -260,6 +266,22 @@ public class BattleView extends Pane {
         playerName.setText(state.playerMon.name);
         enemyName.setText(state.targetMon.name);
 
+        updateAttackMenu(state.playerMon.id);
+
+        playerPokemon.setImage(loadImage(
+            "resources/pokemon/" +
+            state.playerMon.type.toLowerCase() + "/" +
+            state.playerMon.id + "/" +
+            state.playerMon.id + "_pose1.png"
+        ));
+
+        enemyPokemon.setImage(loadImage(
+            "resources/pokemon/" +
+            state.targetMon.type.toLowerCase() + "/" +
+            state.targetMon.id + "/" +
+            state.targetMon.id + "_pose1.png"
+        ));
+
         double playerHpPercent = state.playerMon.maxHp > 0
             ? (double) state.playerMon.hp / state.playerMon.maxHp
             : 0;
@@ -281,5 +303,21 @@ public class BattleView extends Pane {
 
         enemyHpFill.setWidth(BAR_WIDTH * enemyHpPercent);
         enemyEnergyFill.setWidth(BAR_WIDTH * enemyEnergyPercent);
+    }
+
+    private void updateAttackMenu(String pokemonId) {
+
+        Pokemon pokemon = Pokedex.getPokemonById(pokemonId);
+
+        attackButtons.getChildren().clear();
+
+        Attack[] attacks = pokemon.getAttacks();
+
+        attackButtons.getChildren().addAll(
+            createAttackButton(attacks[0], 0, 0.01, 0.77),
+            createAttackButton(attacks[1], 1, 0.25, 0.77),
+            createAttackButton(attacks[2], 2, 0.01, 0.89),
+            createAttackButton(attacks[3], 3, 0.25, 0.89)
+        );
     }
 }
