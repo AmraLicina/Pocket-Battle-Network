@@ -133,7 +133,7 @@ public class Server extends WebSocketServer{
                 if (actions.size() == 1){
                     conn.send("{\"type\":\"waiting_action\"}");   
                 }
-                System.out.println("Attak " + atk.slot + "was selected!"); //temp!!
+                System.out.println("Attak " + atk.slot + " was selected!"); //temp!!
                 break;
             }
             case "switch":{ // this is a switch
@@ -219,10 +219,12 @@ public class Server extends WebSocketServer{
             turnNumber = 1;
             BattleState initial = new BattleState(trainers.get(0).state, trainers.get(1).state, turnNumber);
             broadcast("{\"type\":\"battle_start\"}");
-            String jsonStart = Json.GSON.toJson(initial);
-            for (Player p : trainers){
-                p.conn.send(jsonStart);
-            }
+            
+
+            BattleState player1View = createView(initial, false);
+            BattleState player2View = createView(initial, true);
+            trainers.get(0).conn.send(Json.GSON.toJson(new BattleStateM(player1View)));
+            trainers.get(1).conn.send(Json.GSON.toJson(new BattleStateM(player2View)));
         }
         //check resolveround condition
         if (trainers.size() == 2 && actions.size() == 2) finCurrRnd();
@@ -236,11 +238,27 @@ public class Server extends WebSocketServer{
         trainers.removeIf(Player -> Player.conn == conn);
         actions.clear();
         System.out.println("A challenger has disconnected.");
+
         if (!trainers.isEmpty()){
             trainers.get(0).conn.send(Json.GSON.toJson(new ErrorM("Opponent disconnected")));
         }
+
         battleStarted = false;
         battleFinished = false;
+        System.out.println("Players left: " + trainers.size());
+
+        if (trainers.isEmpty()){
+            System.out.println("stopping...");
+            new Thread(() -> { //benötigt damit stop() nicht onClose() stoppt bevor der Server down ist
+                try{
+                    Thread.sleep(100);
+                    stop();
+                    System.out.println("No players left, server stopped.");
+                } catch (InterruptedException e){
+                    e.printStackTrace();
+                }
+            }).start();
+        }
     }
 
     /**
@@ -259,6 +277,16 @@ public class Server extends WebSocketServer{
         System.out.println("Booted arena server.");
     }
     
+    private BattleState createView(BattleState state, boolean flip){
+        BattleState copy = new BattleState(state);
+        if (flip){
+            PokemonState temp = copy.playerMon;
+            copy.playerMon = copy.targetMon;
+            copy.targetMon = temp;
+        }
+        return copy;
+    }
+
     /**
      * This function delegates the actual calculations to Battle.java, 
      * then ships the update to all players.
@@ -268,23 +296,21 @@ public class Server extends WebSocketServer{
         if (actions.size() != 2) return;
         Player p1 = trainers.get(0);
         Player p2 = trainers.get(1);
-        BattleState newState = Battle.resolveTurn(actions, p1.state, p2.state, p1.conn, p2.conn);
-
+        BattleState newState = Battle.resolveTurn(actions.get(p1.conn), actions.get(p2.conn), p1.state, p2.state);
         if (newState == null){
             broadcast(Json.GSON.toJson(new ErrorM("Battle calc failed.")));
             actions.clear();
             return;
         }
-
         newState.turn = turnNumber;        
         turnNumber++;
 
-        // post-calc: ship results to clients
-        String kidNamedJason = Json.GSON.toJson(newState);
-        for (Player p : trainers){ // for all players in trainer list
-            p.conn.send(kidNamedJason);
-        }
-
+        // post-calc: ship results to clients        
+        BattleState player1View = createView(newState, false);
+        BattleState player2View = createView(newState, true);
+        trainers.get(0).conn.send(Json.GSON.toJson(new BattleStateM(player1View)));
+        trainers.get(1).conn.send(Json.GSON.toJson(new BattleStateM(player2View)));
+        
         if (newState.battleOver){
             battleFinished = true;
             Message msg = new Message("battle_finished");

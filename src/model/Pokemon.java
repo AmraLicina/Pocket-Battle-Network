@@ -107,7 +107,7 @@ public class Pokemon {
         }
     }
 
-    public void Damage(int damage){
+    public void damage(int damage){
         hp -= damage;
         if(hp < 0){
             hp = 0;

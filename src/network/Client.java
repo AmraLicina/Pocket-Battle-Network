@@ -6,6 +6,7 @@ import org.java_websocket.handshake.ServerHandshake;
 
 import java.net.URI;
 import network.json.*;
+import gamelogic.BattleState;
 /**
 * This class represents the client and communicates with the server via Json messages. 
 
@@ -66,25 +67,20 @@ public class Client{
                         break;
                     case "waiting":
                         System.out.println("Waiting for opponent");
-                        break;                        
-                    default: // should be new Battlestate 
-                        try{
-                            gamelogic.BattleState state = 
-                            Json.GSON.fromJson(msg, gamelogic.BattleState.class);
-
-                            if (state != null && state.phase != null){
-                                System.out.println("Turn " + state.turn);
-                                if (state.events != null){
-                                    for (String event : state.events){
-                                        System.out.println(event);
-                                    }
+                        break;  
+                    case "battle_state":
+                        BattleStateM battle = Json.GSON.fromJson(msg, BattleStateM.class);
+                        if (battle == null || battle.state == null) break;
+                        BattleState state = battle.state;
+                        if (state != null && state.phase != null){
+                            System.out.println("Turn " + state.turn);
+                            if (state.events != null){
+                                for (String event : state.events){
+                                    System.out.println(event);
                                 }
-                                System.out.println(state.playerMon.name + " HP:" + state.playerMon.hp);
-                                System.out.println(state.targetMon.name + " HP:" + state.targetMon.hp);
                             }
-
-                        } catch (Exception e){
-                            System.out.println("Unknown message: " + msg);
+                            System.out.println(state.playerMon.name + " HP:" + state.playerMon.hp);
+                            System.out.println(state.targetMon.name + " HP:" + state.targetMon.hp);
                         }
                         break;
                 }
