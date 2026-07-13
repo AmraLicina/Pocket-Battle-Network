@@ -1,7 +1,11 @@
 package gamelogic;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import model.*;
 import network.duelactions.*;
+import org.java_websocket.WebSocket;
 
 public class BattleTestMain {
 
@@ -26,11 +30,20 @@ public class BattleTestMain {
         p1.activeSlot = 0;
         p2.activeSlot = 0;
 
+        // Fake sockets (only used as map keys)
+        WebSocket s1 = null;
+        WebSocket s2 = null;
+
+        Map<WebSocket, DuelAct> actions = new HashMap<>();
+        actions.put(s1, new AtkAct(0));
+        actions.put(s2, new AtkAct(1));
+
         BattleState result = Battle.resolveTurn(
-            new AtkAct(0),
-            new AtkAct(0),
+            actions,
             p1,
-            p2
+            p2,
+            s1,
+            s2
         );
 
         System.out.println("=== TURN " + result.turn + " ===");

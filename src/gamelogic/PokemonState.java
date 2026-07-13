@@ -25,15 +25,4 @@ public class PokemonState {
         this.type = p.getType().toString();
         this.defeated = p.isDefeated();
     }
-
-    public PokemonState(PokemonState other){
-        this.id = other.id;
-        this.name = other.name;
-        this.hp = other.hp;
-        this.maxHp = other.maxHp;
-        this.energy = other.energy;
-        this.maxEnergy = other.maxEnergy;
-        this.type = other.type;
-        this.defeated = other.defeated;
-    }
 }

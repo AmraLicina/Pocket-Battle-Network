@@ -32,27 +32,5 @@ public class BattleState {
         
         phase = BattlePhase.WAITING_ACTION;
     }
-
-    //copy constructor
-    public BattleState(BattleState other){
-        this.events = new ArrayList<>(other.events);
-        
-        if (other.playerMon == null){
-            this.playerMon = null;
-        } else {
-            this.playerMon = new PokemonState(other.playerMon);
-        }
-        if (other.targetMon == null){
-            this.targetMon = null;
-        } else {
-            this.targetMon = new PokemonState(other.targetMon);
-        }
-
-        this.phase = other.phase;
-        this.battleOver = other.battleOver;
-        this.forcedSwitch = other.forcedSwitch;
-        this.winner = other.winner;
-        this.turn = other.turn;
-    }
 }    
 

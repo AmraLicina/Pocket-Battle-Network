@@ -58,17 +58,19 @@ public final class Battle {
 
         state.events.add(ps.getActive().getName() + " was sent out!");
 
-        state.forcedSwitch = false;
-        state.phase = BattlePhase.WAITING_ACTION;
+        state.forcedSwitch = true;
+        state.phase = BattlePhase.SWITCH_SELECT;
 
         return true;
     }
 
     public static BattleState resolveTurn(
-        DuelAct p1Act, DuelAct p2Act, PlayerState ps1, PlayerState ps2) {
+        Map<WebSocket, DuelAct> actions, 
+        PlayerState ps1, PlayerState ps2,
+        WebSocket p1Socket, WebSocket p2Socket) {
 
-        DuelAct act1 = p1Act;
-        DuelAct act2 = p2Act;
+        DuelAct act1 = actions.get(p1Socket);
+        DuelAct act2 = actions.get(p2Socket);
         List<TurnAct> actQueue = detOrder(ps1, ps2, act1, act2);
         BattleState turnResult = new BattleState();
 
@@ -176,7 +178,7 @@ public final class Battle {
         int damage = (int)(attack.getDamage() * dmgMult);
 
         act.caster.getActive().setEn(attack.getCost());
-        act.target.getActive().damage(damage);
+        act.target.getActive().Damage(damage);
 
         currState.events.add(act.caster.getActive().getName() + " cast " + attack.getName() + 
         " dealing " + damage + " damage!");
