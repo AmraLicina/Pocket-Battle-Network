@@ -158,4 +158,8 @@ public class Client{
     public void setBattleController(BattleController battleController) {
         this.battleController = battleController;
     }
+
+    public boolean isConnected() {
+        return socket != null && socket.isOpen();
+    }
 }
