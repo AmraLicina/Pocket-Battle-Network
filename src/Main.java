@@ -14,17 +14,17 @@ public class Main extends Application {
         StartView root = new StartView();
 
         //Battleview testen dann StartView root = new StartView(); auskommentieren
-        // BattleView root = new BattleView(
-        //     "forest",
-        //     Pokedex.getPokemonById("fairy1"),
-        //     Pokedex.getPokemonById("fire1")
-        // );
+        /* BattleView root = new BattleView(
+            "snow",
+             Pokedex.getPokemonById("fairy1"),
+             Pokedex.getPokemonById("fire1")
+         ); */
 
 
         Scene scene = new Scene(root, 1280, 720);
 
         stage.setScene(scene);
-        stage.setTitle("Pokemon Start Screen");
+        stage.setTitle("Pocket Battle");
         stage.getIcons().add(new Image("file:resources/app_icon/icon.png"));
         MusicManager.play("resources/sounds/menu_music.wav");
         stage.show();
