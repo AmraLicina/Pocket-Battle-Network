@@ -20,8 +20,10 @@ import java.util.Map;
 import model.Pokemon;
 import model.Pokedex;
 import model.Attack;
+import network.Client;
 
 public class CharacterSelectView extends Pane {
+    private final Client client;
 
     private final javafx.scene.media.AudioClip buttonSound = new javafx.scene.media.AudioClip(
         new java.io.File("resources/sounds/generic_button_sound.mp3").toURI().toString()
@@ -45,7 +47,7 @@ public class CharacterSelectView extends Pane {
     private Text attack1Text;
     private Text attack2Text;
     private Text attack3Text;
-    private Text attack4Text;
+    private Text attack4Text;    
 
     private static class PokemonSlot {
         final String id;
@@ -81,7 +83,8 @@ public class CharacterSelectView extends Pane {
     private ImageView background;
     private ImageView readyButton;
 
-    public CharacterSelectView() {
+    public CharacterSelectView(Client client) {
+        this.client = client;
 
         Image bgImage = new Image(BASE + "character_select/character_select_screen.png");
         background = new ImageView(bgImage);
@@ -269,13 +272,14 @@ public class CharacterSelectView extends Pane {
         }
 
         buttonSound.play();
+        String[] teamIds = getSelectedPokemonIds();
 
-        System.out.println("Ready geklickt, ausgewählt: ");
-        for (PokemonSlot slot : selectedSlots) {
-            System.out.println(" - " + slot.id);
-        }
+        // System.out.println("Ready geklickt, ausgewählt: ");
+        // for (PokemonSlot slot : selectedSlots) {
+        //     System.out.println(" - " + slot.id);
+        // }
 
-        MapSelectView mapSelect = new MapSelectView();
+        MapSelectView mapSelect = new MapSelectView(client, teamIds);
         getScene().setRoot(mapSelect);
     }
 
@@ -391,4 +395,15 @@ public class CharacterSelectView extends Pane {
             BASE + "pokemon/" + slot.type + "/" + slot.id + "/" + slot.id + "_pose1.png"
         ));
     }
+
+    private String[] getSelectedPokemonIds() {
+        String[] ids = new String[selectedSlots.size()];
+
+        for (int i = 0; i < selectedSlots.size(); i++) {
+            ids[i] = selectedSlots.get(i).id;
+        }
+
+        return ids;
+    }
+
 }

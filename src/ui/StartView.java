@@ -12,16 +12,19 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
+import network.Client;
 
 public class StartView extends StackPane {
 
     private final Image frame1;
     private final Image frame2;
     private final ImageView background;
+    private final Client client;
 
     private boolean toggle = false;
 
-    public StartView() {
+    public StartView(Client client) {
+        this.client = client;
         javafx.scene.media.AudioClip clickSound = new javafx.scene.media.AudioClip(
             new java.io.File("resources/sounds/start_button_click_sound.mp3").toURI().toString()
         );
@@ -134,7 +137,7 @@ public class StartView extends StackPane {
         //  Klick Events
         startBtn.setOnMouseClicked(e -> {
             clickSound.play();
-            CharacterSelectView characterSelect = new CharacterSelectView();
+            CharacterSelectView characterSelect = new CharacterSelectView(client);
             getScene().setRoot(characterSelect);
         });
 

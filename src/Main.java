@@ -2,20 +2,20 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
-import model.Pokedex;
-import ui.BattleView;
+// import model.Pokedex;
+// import ui.BattleView;
 import ui.StartView;
 import network.Client;
-import ui.BattleController;
-import model.Pokemon;
+// import ui.BattleController;
+// import model.Pokemon;
 
 public class Main extends Application {
 
     @Override
     public void start(Stage stage) throws Exception{
+        Client client = new Client();
 
-        StartView root = new StartView();
-
+        StartView root = new StartView(client);
         Scene scene = new Scene(root, 1280, 720);
 
         stage.setScene(scene);

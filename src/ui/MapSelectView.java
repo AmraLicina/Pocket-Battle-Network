@@ -9,6 +9,10 @@ import javafx.scene.shape.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 
+import network.Client;
+import model.Pokedex;
+import model.Pokemon;
+
 public class MapSelectView extends Pane {
 
     private final javafx.scene.media.AudioClip buttonSound = new javafx.scene.media.AudioClip(
@@ -19,6 +23,9 @@ public class MapSelectView extends Pane {
 
     private static final double IMAGE_WIDTH = 320;
     // private static final double IMAGE_HEIGHT = 180;
+
+    private final Client client;
+    private final String[] teamIds;
 
     private static class MapSlot {
         final String id;
@@ -44,7 +51,9 @@ public class MapSelectView extends Pane {
     private Image buttonNormal;
     private Image buttonPressed;
 
-    public MapSelectView() {
+    public MapSelectView(Client client, String[] teamIds) {
+        this.client = client;
+        this.teamIds = teamIds;
 
         Image bgImage = new Image(BASE + "map_select_screen.png");
         background = new ImageView(bgImage);
@@ -66,12 +75,12 @@ public class MapSelectView extends Pane {
 
         double w = 76, h = 40;
 
-        mapSlots.add(new MapSlot("map1", 17, 58, w, h));
-        mapSlots.add(new MapSlot("map2", 121, 58, w, h));
-        mapSlots.add(new MapSlot("map3", 225, 58, w, h));
-        mapSlots.add(new MapSlot("map4", 17, 115, w, h));
-        mapSlots.add(new MapSlot("map5", 121, 115, w, h));
-        mapSlots.add(new MapSlot("map6", 225, 115, w, h));
+        mapSlots.add(new MapSlot("aquarium", 17, 58, w, h));
+        mapSlots.add(new MapSlot("beach", 121, 58, w, h));
+        mapSlots.add(new MapSlot("city", 225, 58, w, h));
+        mapSlots.add(new MapSlot("forest", 17, 115, w, h));
+        mapSlots.add(new MapSlot("lava", 121, 115, w, h));
+        mapSlots.add(new MapSlot("snow", 225, 115, w, h));
     }
 
     private void addMapSlotToScreen(MapSlot slot) {
@@ -122,10 +131,14 @@ public class MapSelectView extends Pane {
         clickArea.setOnMouseClicked(e -> selectMap(slot));
 
         // Klick auf den Bestätigen-Button
-        confirmButton.setOnMousePressed(e -> confirmButton.setImage(buttonPressed));
-        confirmButton.setOnMouseReleased(e -> {
+        confirmButton.setOnMousePressed(e -> {
+            confirmButton.setImage(buttonPressed);
+            e.consume();
+        });
+        confirmButton.setOnMouseClicked(e -> {
             confirmButton.setImage(buttonNormal);
             onMapConfirmed(slot);
+            e.consume();
         });
     }
 
@@ -147,9 +160,43 @@ public class MapSelectView extends Pane {
     }
 
     private void onMapConfirmed(MapSlot slot) {
+        System.out.println("Bestätigungsbutton wurde geklickt.");
         buttonSound.play();
         System.out.println("Map bestätigt: " + slot.id);
         
         // hier später: Wechsel zur BattleView / Netzwerk-Übergabe
+        try {
+            if (!client.isConnected()) {
+                client.connect("localhost", 8877);
+            }
+
+            client.sendTeam(teamIds);
+
+            Pokemon player = Pokedex.getPokemonById(teamIds[0]);
+
+            // Vorerst Platzhalter, bis der echte Gegner vom Server kommt
+            Pokemon enemy = Pokedex.getPokemonById("fire1");
+
+            BattleController controller = new BattleController(client);
+
+            BattleView battleView = new BattleView(
+                slot.id,
+                player,
+                enemy,
+                controller
+            );
+
+            controller.setView(battleView);
+            client.setBattleController(controller);
+
+            getScene().setRoot(battleView);
+
+        }catch (Exception exception) {
+            System.err.println(
+                "Verbindung zum Server fehlgeschlagen: "
+                + exception.getMessage()
+            );
+            exception.printStackTrace();
+        }
     }
 }
