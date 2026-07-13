@@ -92,8 +92,8 @@ public class Server extends WebSocketServer{
 
         System.out.println("Received: " + msg); //temp
         
-        //safeguard
-        if (trainers.size() != 2) return;
+        // //safeguard
+        // if (trainers.size() != 2) return;
 
         Message base = Json.GSON.fromJson(msg, Message.class); // get just type field
         if (base == null || base.type == null){
@@ -105,6 +105,12 @@ public class Server extends WebSocketServer{
                 break;
             }
             case "attack":{ // this is an attack
+                if (trainers.size() != 2) {
+                    conn.send(Json.GSON.toJson(
+                        new ErrorM("Waiting for second player.")
+                    ));
+                    return;
+                }
                 AttackM atk = Json.GSON.fromJson(msg, AttackM.class); // get full attack
                 Player trainer = getPlayer(conn);
                 if (trainer == null) return;
@@ -137,6 +143,12 @@ public class Server extends WebSocketServer{
                 break;
             }
             case "switch":{ // this is a switch
+                if (trainers.size() != 2) {
+                    conn.send(Json.GSON.toJson(
+                        new ErrorM("Waiting for second player.")
+                    ));
+                    return;
+                }
                 SwitchM sw = Json.GSON.fromJson(msg, SwitchM.class); // get full switch
                 Player trainer = getPlayer(conn);
                 int slot = sw.getSlot();
@@ -206,6 +218,13 @@ public class Server extends WebSocketServer{
                 trainer.state.team = choosen;
                 trainer.state.activeSlot = 0;
                 trainer.ready = true;
+
+                System.out.println(
+                    "Team accepted. Ready players: " +
+                    trainers.stream().filter(p -> p.ready).count() +
+                    "/" + trainers.size()
+                );
+
                 conn.send(Json.GSON.toJson(new Message("waiting")));
                 break;
             }
@@ -215,6 +234,7 @@ public class Server extends WebSocketServer{
         // stream = go through trainer list.  allMatch = if for all elements
         boolean allrdy = !battleStarted && trainers.size() == 2 && trainers.stream().allMatch(p -> p.ready);
         if (allrdy){ // send to all sockets the first state, once
+            System.out.println(">>> Battle startet!");
             battleStarted = true;
             turnNumber = 1;
             BattleState initial = new BattleState(trainers.get(0).state, trainers.get(1).state, turnNumber);

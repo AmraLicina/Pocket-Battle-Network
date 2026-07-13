@@ -7,6 +7,8 @@ import org.java_websocket.handshake.ServerHandshake;
 import java.net.URI;
 import network.json.*;
 import gamelogic.BattleState;
+import javafx.application.Platform;
+import ui.BattleController;
 /**
 * This class represents the client and communicates with the server via Json messages. 
 
@@ -16,6 +18,7 @@ import gamelogic.BattleState;
 */
 public class Client{ 
     private WebSocketClient socket;
+    private BattleController battleController;
     
     /**
      * Creates a WebSocket connection to server and defines results of different events
@@ -72,6 +75,9 @@ public class Client{
                         BattleStateM battle = Json.GSON.fromJson(msg, BattleStateM.class);
                         if (battle == null || battle.state == null) break;
                         BattleState state = battle.state;
+                        if (battleController != null) {
+                            Platform.runLater(() -> battleController.updateBattle(state));
+                        }
                         if (state != null && state.phase != null){
                             System.out.println("Turn " + state.turn);
                             if (state.events != null){
@@ -102,11 +108,16 @@ public class Client{
                 err.printStackTrace();
             }
         };
-        socket.connect();
+        socket.connectBlocking();
     }
  
     
     public void sendMessage(Message msg) { // msg frame
+        if (socket == null || !socket.isOpen()) {
+            System.out.println("Nicht mit dem Server verbunden.");
+            return;
+        }
+
         socket.send(Json.GSON.toJson(msg));
     }
 
@@ -116,6 +127,10 @@ public class Client{
     */
     public void sendJoin(){
         sendMessage(new JoinM());
+    }
+
+    public void sendTeam(String[] team) {
+        sendMessage(new TeamM(team));
     }
 
     // during fights
@@ -138,5 +153,9 @@ public class Client{
     */
     public void closeClient(){
         socket.close();
+    }
+
+    public void setBattleController(BattleController battleController) {
+        this.battleController = battleController;
     }
 }
