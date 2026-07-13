@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
     <classpathentry kind="src" path="src"/>
-    <classpathentry kind="src" path="resources"/>
+    <!-- <classpathentry kind="src" path="resources"/> -->
 
-    <classpathentry kind="lib" path="lib/javafx.base.jar"/>
+    <!-- <classpathentry kind="lib" path="lib/javafx.base.jar"/>
     <classpathentry kind="lib" path="lib/javafx.controls.jar"/>
     <classpathentry kind="lib" path="lib/javafx.fxml.jar"/>
     <classpathentry kind="lib" path="lib/javafx.graphics.jar"/>
-    <classpathentry kind="lib" path="lib/javafx.media.jar"/>
+    <classpathentry kind="lib" path="lib/javafx.media.jar"/> -->
+
+    <classpathentry kind="lib" path="src/lib/gson-2.14.0.jar"/>
+    <classpathentry kind="lib" path="src/lib/Java-WebSocket-1.6.0.jar"/>
+    <classpathentry kind="lib" path="src/lib/slf4j-api-1.7.36.jar"/>
     
     <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
     <classpathentry kind="output" path="bin"/>

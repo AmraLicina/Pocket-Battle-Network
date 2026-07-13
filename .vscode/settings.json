@@ -1,5 +1,9 @@
 {
     "java.jdt.ls.java.home": "C:\\Program Files\\Zulu\\zulu-8",
-    "java.project.sourcePaths": ["src", "resources"],
-    "java.project.referencedLibraries": ["lib/**/*.jar"]
+    "java.project.sourcePaths": [
+        "src"
+    ],
+    "java.project.referencedLibraries": [
+        "src/lib/**/*.jar"
+    ]
 }
