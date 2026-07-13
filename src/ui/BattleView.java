@@ -2,6 +2,7 @@ package ui;
 
 import java.nio.file.Paths;
 
+import gamelogic.BattleState;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
@@ -18,6 +19,7 @@ import model.Attack;
 public class BattleView extends Pane {
 
     // private static final String BASE = "file:resources/";
+    private final BattleController controller;
 
     // Hintergrund
     private ImageView background;
@@ -49,7 +51,8 @@ public class BattleView extends Pane {
 
     
 
-    public BattleView(String mapName, Pokemon player, Pokemon enemy) {
+    public BattleView(String mapName, Pokemon player, Pokemon enemy, BattleController controller) {
+        this.controller = controller;
         pixelFont = Font.loadFont(
             Paths.get("resources/fonts/pixel_text.ttf").toAbsolutePath().toUri().toString(),
             24
@@ -188,14 +191,14 @@ public class BattleView extends Pane {
         Attack[] attacks = player.getAttacks();
 
         getChildren().addAll(
-            createAttackButton(attacks[0], 0.01, 0.77),
-            createAttackButton(attacks[1], 0.25, 0.77),
-            createAttackButton(attacks[2], 0.01, 0.89),
-            createAttackButton(attacks[3], 0.25, 0.89)
+            createAttackButton(attacks[0], 0, 0.01, 0.77),
+            createAttackButton(attacks[1], 1, 0.25, 0.77),
+            createAttackButton(attacks[2], 2, 0.01, 0.89),
+            createAttackButton(attacks[3], 3, 0.25, 0.89)
         );
     }
 
-    private Pane createAttackButton(Attack attack, double x, double y) {
+    private Pane createAttackButton(Attack attack, int slot, double x, double y) {
         Pane button = new Pane();
 
         Image normalImg = loadImage("resources/battle_ui/attack_button.png");
@@ -241,10 +244,42 @@ public class BattleView extends Pane {
 
         button.setOnMouseReleased(e -> {
             bg.setImage(normalImg);
-            System.out.println("Attack: " + attack.getName());
+            controller.selectAttack(slot);        
         });
 
         return button;
 
+    }
+
+
+    public void updateBattleState(BattleState state) {
+        if (state == null || state.playerMon == null || state.targetMon == null) {
+            return;
+        }
+
+        playerName.setText(state.playerMon.name);
+        enemyName.setText(state.targetMon.name);
+
+        double playerHpPercent = state.playerMon.maxHp > 0
+            ? (double) state.playerMon.hp / state.playerMon.maxHp
+            : 0;
+
+        double playerEnergyPercent = state.playerMon.maxEnergy > 0
+            ? (double) state.playerMon.energy / state.playerMon.maxEnergy
+            : 0;
+
+        double enemyHpPercent = state.targetMon.maxHp > 0
+            ? (double) state.targetMon.hp / state.targetMon.maxHp
+            : 0;
+
+        double enemyEnergyPercent = state.targetMon.maxEnergy > 0
+            ? (double) state.targetMon.energy / state.targetMon.maxEnergy
+            : 0;
+
+        playerHpFill.setWidth(BAR_WIDTH * playerHpPercent);
+        playerEnergyFill.setWidth(BAR_WIDTH * playerEnergyPercent);
+
+        enemyHpFill.setWidth(BAR_WIDTH * enemyHpPercent);
+        enemyEnergyFill.setWidth(BAR_WIDTH * enemyEnergyPercent);
     }
 }
