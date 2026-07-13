@@ -149,6 +149,7 @@ public class MapSelectView extends Pane {
     private void onMapConfirmed(MapSlot slot) {
         buttonSound.play();
         System.out.println("Map bestätigt: " + slot.id);
+        
         // hier später: Wechsel zur BattleView / Netzwerk-Übergabe
     }
 }
