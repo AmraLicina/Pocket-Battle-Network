@@ -77,12 +77,12 @@ public class MapSelectView extends Pane {
 
         double w = 76, h = 40;
 
-        mapSlots.add(new MapSlot("aquarium", 17, 58, w, h));
-        mapSlots.add(new MapSlot("beach", 121, 58, w, h));
-        mapSlots.add(new MapSlot("city", 225, 58, w, h));
-        mapSlots.add(new MapSlot("forest", 17, 115, w, h));
-        mapSlots.add(new MapSlot("lava", 121, 115, w, h));
-        mapSlots.add(new MapSlot("snow", 225, 115, w, h));
+        mapSlots.add(new MapSlot("beach", 17, 58, w, h));
+        mapSlots.add(new MapSlot("aquarium", 121, 58, w, h));
+        mapSlots.add(new MapSlot("snow", 225, 58, w, h));
+        mapSlots.add(new MapSlot("lava", 17, 115, w, h));
+        mapSlots.add(new MapSlot("city", 121, 115, w, h));
+        mapSlots.add(new MapSlot("forest", 225, 115, w, h));
     }
 
     private void addMapSlotToScreen(MapSlot slot) {
