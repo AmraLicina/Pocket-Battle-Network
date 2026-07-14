@@ -2,7 +2,6 @@ package ui;
 import network.Client;
 import gamelogic.BattleState;
 
-//für spielereingaben
 public class BattleController {
     private final Client client;
     private BattleView view;
@@ -16,7 +15,6 @@ public class BattleController {
     }
 
     public void selectAttack(int slot) {
-        // Verhindern, dass Eingaben gesendet werden, wenn die View schon im Endscreen ist
         if (view != null && view.isBattleOver()) {
             return;
         }
@@ -25,7 +23,6 @@ public class BattleController {
     }
 
     public void selectPokemon(int slot) {
-        // Verhindern, dass Eingaben gesendet werden, wenn die View schon im Endscreen ist
         if (view != null && view.isBattleOver()) {
             return;
         }
