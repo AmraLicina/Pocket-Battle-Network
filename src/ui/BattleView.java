@@ -23,14 +23,11 @@ public class BattleView extends Pane {
 
     private final BattleController controller;
 
-    // Hintergrund
     private ImageView background;
 
-    // Pokémon
     private ImageView playerPokemon;
     private ImageView enemyPokemon;
 
-    // Idle Animationen
     private Timeline playerIdleAnim;
     private Timeline enemyIdleAnim;
     private String currentPlayerType;
@@ -38,7 +35,6 @@ public class BattleView extends Pane {
     private String currentEnemyType;
     private String currentEnemyId;
 
-    // HP — originale Werte beibehalten
     private ImageView playerHpBar;
     private ImageView enemyHpBar;
     private Rectangle playerHpFill;
@@ -46,41 +42,35 @@ public class BattleView extends Pane {
     private Rectangle enemyHpFill;
     private Rectangle enemyEnergyFill;
 
-    // HEALTH BAR EINSTELLUNGEN
-    private static final double BAR_WIDTH = 250;   // Breite der Balken in Pixeln
-    private static final double HP_HEIGHT = 10;    // Höhe des HP-Balkens
-    private static final double EN_HEIGHT = 10;    // Höhe des Energie-Balkens
+    private double playerHpPercent = 1.0;
+    private double playerEnPercent = 1.0;
+    private double enemyHpPercent = 1.0;
+    private double enemyEnPercent = 1.0;
 
-    // Position des SPIELER-Balkens (obere linke Ecke des Rahmens):
-    private static final double PLAYER_BAR_X = 72;   // X-Position HP/Energy-Füllung
-    private static final double PLAYER_HP_Y = 32;    // Y-Position HP-Füllung
-    private static final double PLAYER_EN_Y = 92;    // Y-Position Energie-Füllung
+    // Koordinaten innerhalb der health_bar.png (77x33px):
+    // Balken beginnt bei x=16, endet bei x=69 → Breite=53
+    // HP-Balken bei y=7 bis y=8, Energy-Balken bei y=20 bis y=21
+    private static final double BAR_IMG_W = 77.0;
+    private static final double BAR_IMG_H = 33.0;
+    private static final double BAR_START_X = 16.0;
+    private static final double BAR_FILL_W = 53.0;
+    private static final double BAR_HP_Y = 7.0;
+    private static final double BAR_HP_H = 2.0;
+    private static final double BAR_EN_Y = 19.2;
+    private static final double BAR_EN_H = 2.0;
 
-    // Position des GEGNER-Balkens:
-    private static final double ENEMY_BAR_X = 1280 - 72 - BAR_WIDTH; // X-Position
-    private static final double ENEMY_HP_Y = 32;     // Y-Position HP-Füllung
-    private static final double ENEMY_EN_Y = 92;     // Y-Position Energie-Füllung
-   
-
-    // Attackenmenü
     private ImageView attackMenu;
     private Pane attackButtons;
 
-    // Nachrichtenkasten
     private ImageView messageBox;
     private Text messageText;
 
-    // NACHRICHTEN-SCHRIFT EINSTELLUNGEN
-    private static final double MESSAGE_FONT_SIZE = 16;  // Schriftgröße der Nachricht
-    private static final double MESSAGE_X = 0.56;        // X-Position (relativ zur Breite)
-    private static final double MESSAGE_Y = 0.81;        // Y-Position (relativ zur Höhe)
-
-
-    // Texte
     private Text playerName;
     private Text enemyName;
 
     private Font pixelFont;
+
+    private javafx.scene.media.AudioClip attackSound;
 
     public BattleView(String mapName, Pokemon player, Pokemon enemy, BattleController controller) {
         this.controller = controller;
@@ -93,12 +83,19 @@ public class BattleView extends Pane {
             Paths.get("resources/fonts/pixel_text.ttf").toAbsolutePath().toUri().toString(),
             24
         );
+
+        MusicManager.play("resources/sounds/battle_music.wav");
+
+        attackSound = new javafx.scene.media.AudioClip(
+            new java.io.File("resources/sounds/attack_sound.mp3").toURI().toString()
+        );
+
         setupBackground(mapName);
         setupPokemon(player, enemy);
         setupHealthBars(player, enemy);
         setupAttackMenu(player);
         setupMessageBox();
-        setMessage("Wähle eine Attacke aus!");
+        setMessage("Choose your attack!");
     }
 
     private Image loadImage(String path) {
@@ -115,7 +112,6 @@ public class BattleView extends Pane {
 
     private void setupPokemon(Pokemon player, Pokemon enemy) {
 
-        // --- Gegner ---
         Image enemyPose1 = loadImage("resources/pokemon/" + currentEnemyType + "/" + currentEnemyId + "/" + currentEnemyId + "_pose1.png");
         Image enemyPose2 = loadImage("resources/pokemon/" + currentEnemyType + "/" + currentEnemyId + "/" + currentEnemyId + "_pose2.png");
 
@@ -133,7 +129,6 @@ public class BattleView extends Pane {
         enemyIdleAnim.setCycleCount(Timeline.INDEFINITE);
         enemyIdleAnim.play();
 
-        // --- Spieler ---
         Image playerPose1 = loadImage("resources/pokemon/" + currentPlayerType + "/" + currentPlayerId + "/" + currentPlayerId + "_pose1.png");
         Image playerPose2 = loadImage("resources/pokemon/" + currentPlayerType + "/" + currentPlayerId + "/" + currentPlayerId + "_pose2.png");
 
@@ -150,7 +145,6 @@ public class BattleView extends Pane {
         playerIdleAnim.setCycleCount(Timeline.INDEFINITE);
         playerIdleAnim.play();
 
-        // --- Namen ---
         playerName = new Text(player.getName());
         playerName.setFill(Color.WHITE);
         playerName.setFont(Font.font(24));
@@ -166,7 +160,6 @@ public class BattleView extends Pane {
         getChildren().addAll(enemyPokemon, playerPokemon, enemyName, playerName);
     }
 
-    // Spieler-Angriffsbewegung: nach rechts (Richtung Gegner)
     public void playPlayerAttackAnimation(Runnable onFinished) {
         if (playerIdleAnim != null) playerIdleAnim.stop();
 
@@ -185,15 +178,14 @@ public class BattleView extends Pane {
         moveForward.play();
     }
 
-    // Gegner-Angriffsbewegung: nach links (Richtung Spieler)
     public void playEnemyAttackAnimation(Runnable onFinished) {
         if (enemyIdleAnim != null) enemyIdleAnim.stop();
 
         TranslateTransition moveForward = new TranslateTransition(Duration.millis(150), enemyPokemon);
-        moveForward.setByX(-widthProperty().get() * 0.08); // nach links
+        moveForward.setByX(-widthProperty().get() * 0.08);
 
         TranslateTransition moveBack = new TranslateTransition(Duration.millis(150), enemyPokemon);
-        moveBack.setByX(widthProperty().get() * 0.08); // zurück nach rechts
+        moveBack.setByX(widthProperty().get() * 0.08);
 
         moveForward.setOnFinished(e -> moveBack.play());
         moveBack.setOnFinished(e -> {
@@ -206,26 +198,6 @@ public class BattleView extends Pane {
 
     private void setupHealthBars(Pokemon player, Pokemon enemy) {
 
-        playerHpFill = new Rectangle(BAR_WIDTH, HP_HEIGHT);
-        playerHpFill.setFill(Color.RED);
-        playerHpFill.setLayoutX(PLAYER_BAR_X);
-        playerHpFill.setLayoutY(PLAYER_HP_Y);
-
-        playerEnergyFill = new Rectangle(BAR_WIDTH, EN_HEIGHT);
-        playerEnergyFill.setFill(Color.YELLOW);
-        playerEnergyFill.setLayoutX(PLAYER_BAR_X);
-        playerEnergyFill.setLayoutY(PLAYER_EN_Y);
-
-        enemyHpFill = new Rectangle(BAR_WIDTH, HP_HEIGHT);
-        enemyHpFill.setFill(Color.RED);
-        enemyHpFill.setLayoutX(ENEMY_BAR_X);
-        enemyHpFill.setLayoutY(ENEMY_HP_Y);
-
-        enemyEnergyFill = new Rectangle(BAR_WIDTH, EN_HEIGHT);
-        enemyEnergyFill.setFill(Color.YELLOW);
-        enemyEnergyFill.setLayoutX(ENEMY_BAR_X);
-        enemyEnergyFill.setLayoutY(ENEMY_EN_Y);
-
         playerHpBar = new ImageView(loadImage("resources/battle_ui/health_bar.png"));
         playerHpBar.setPreserveRatio(true);
         playerHpBar.fitWidthProperty().bind(widthProperty().multiply(0.28));
@@ -236,30 +208,92 @@ public class BattleView extends Pane {
         enemyHpBar.setScaleX(-1);
         enemyHpBar.setPreserveRatio(true);
         enemyHpBar.fitWidthProperty().bind(widthProperty().multiply(0.28));
-        enemyHpBar.layoutXProperty().bind(
-            widthProperty().subtract(enemyHpBar.fitWidthProperty()).subtract(0)
-        );
+        enemyHpBar.layoutXProperty().bind(widthProperty().subtract(enemyHpBar.fitWidthProperty()));
         enemyHpBar.setLayoutY(0);
 
-        getChildren().addAll(
-            playerHpBar, enemyHpBar,
+        playerHpFill = new Rectangle();
+        playerHpFill.setFill(Color.web("#CD4D6A"));
+
+        playerEnergyFill = new Rectangle();
+        playerEnergyFill.setFill(Color.web("#c8b430"));
+
+        enemyHpFill = new Rectangle();
+        enemyHpFill.setFill(Color.web("#CD4D6A"));
+
+        enemyEnergyFill = new Rectangle();
+        enemyEnergyFill.setFill(Color.web("#c8b430"));
+
+        getChildren().addAll(playerHpBar, enemyHpBar,
             playerHpFill, playerEnergyFill,
-            enemyHpFill, enemyEnergyFill
-        );
+            enemyHpFill, enemyEnergyFill);
 
         playerHpFill.toFront();
         playerEnergyFill.toFront();
         enemyHpFill.toFront();
         enemyEnergyFill.toFront();
 
-        updateBars(player, enemy);
+        playerHpPercent = (double) player.getHp() / player.getMaxHP();
+        playerEnPercent = (double) player.getCurrEn() / player.getMaxEn();
+        enemyHpPercent = (double) enemy.getHp() / enemy.getMaxHP();
+        enemyEnPercent = (double) enemy.getCurrEn() / enemy.getMaxEn();
+
+        // Balken an health_bar ImageView binden
+        playerHpBar.boundsInParentProperty().addListener((obs, oldB, newB) -> updateBarFromBounds());
+        enemyHpBar.boundsInParentProperty().addListener((obs, oldB, newB) -> updateBarFromBounds());
     }
 
-    private void updateBars(Pokemon player, Pokemon enemy) {
-        playerHpFill.setWidth(BAR_WIDTH * ((double) player.getHp() / player.getMaxHP()));
-        playerEnergyFill.setWidth(BAR_WIDTH * ((double) player.getCurrEn() / player.getMaxEn()));
-        enemyHpFill.setWidth(BAR_WIDTH * ((double) enemy.getHp() / enemy.getMaxHP()));
-        enemyEnergyFill.setWidth(BAR_WIDTH * ((double) enemy.getCurrEn() / enemy.getMaxEn()));
+    private void updateBarFromBounds() {
+        if (playerHpBar == null || enemyHpBar == null) return;
+
+        double barW = playerHpBar.getBoundsInParent().getWidth();
+        double barH = playerHpBar.getBoundsInParent().getHeight();
+        double barX = playerHpBar.getBoundsInParent().getMinX();
+        double barY = playerHpBar.getBoundsInParent().getMinY();
+
+        double scaleX = barW / BAR_IMG_W;
+        double scaleY = barH / BAR_IMG_H;
+
+        double fillX = barX + BAR_START_X * scaleX;
+        double fillW = BAR_FILL_W * scaleX;
+        double hpH = BAR_HP_H * scaleY;
+        double enH = BAR_EN_H * scaleY;
+        double hpY = barY + BAR_HP_Y * scaleY;
+        double enY = barY + BAR_EN_Y * scaleY;
+
+        playerHpFill.setLayoutX(fillX);
+        playerHpFill.setLayoutY(hpY);
+        playerHpFill.setWidth(fillW * playerHpPercent);
+        playerHpFill.setHeight(hpH);
+
+        playerEnergyFill.setLayoutX(fillX);
+        playerEnergyFill.setLayoutY(enY);
+        playerEnergyFill.setWidth(fillW * playerEnPercent);
+        playerEnergyFill.setHeight(enH);
+
+        // Gegner: health_bar ist gespiegelt, also von rechts
+        double enemyBarW = enemyHpBar.getBoundsInParent().getWidth();
+        double enemyBarH = enemyHpBar.getBoundsInParent().getHeight();
+        double enemyBarX = enemyHpBar.getBoundsInParent().getMinX();
+        double enemyBarY = enemyHpBar.getBoundsInParent().getMinY();
+
+        double eScaleX = enemyBarW / BAR_IMG_W;
+        double eScaleY = enemyBarH / BAR_IMG_H;
+
+        // gespiegelt: Balken startet von rechts
+        double enemyFillW = BAR_FILL_W * eScaleX;
+        double enemyFillX = enemyBarX + enemyBarW - BAR_START_X * eScaleX - enemyFillW;
+        double enemyHpY = enemyBarY + BAR_HP_Y * eScaleY;
+        double enemyEnY = enemyBarY + BAR_EN_Y * eScaleY;
+
+        enemyHpFill.setLayoutX(enemyFillX + enemyFillW * (1 - enemyHpPercent));
+        enemyHpFill.setLayoutY(enemyHpY);
+        enemyHpFill.setWidth(enemyFillW * enemyHpPercent);
+        enemyHpFill.setHeight(BAR_HP_H * eScaleY);
+
+        enemyEnergyFill.setLayoutX(enemyFillX + enemyFillW * (1 - enemyEnPercent));
+        enemyEnergyFill.setLayoutY(enemyEnY);
+        enemyEnergyFill.setWidth(enemyFillW * enemyEnPercent);
+        enemyEnergyFill.setHeight(BAR_EN_H * eScaleY);
     }
 
     private void setupAttackMenu(Pokemon player) {
@@ -294,13 +328,19 @@ public class BattleView extends Pane {
 
         messageText = new Text();
         messageText.setFill(Color.rgb(50, 50, 50));
- 
         messageText.setFont(Font.loadFont(
             Paths.get("resources/fonts/pixel_text.ttf").toAbsolutePath().toUri().toString(),
-            MESSAGE_FONT_SIZE
+            22
         ));
-        messageText.xProperty().bind(widthProperty().multiply(MESSAGE_X));
-        messageText.yProperty().bind(heightProperty().multiply(MESSAGE_Y));
+        messageText.xProperty().bind(widthProperty().multiply(0.56));
+        messageText.yProperty().bind(heightProperty().multiply(0.81));
+
+        widthProperty().addListener((obs, oldW, newW) ->
+            messageText.setFont(Font.loadFont(
+                Paths.get("resources/fonts/pixel_text.ttf").toAbsolutePath().toUri().toString(),
+                newW.doubleValue() * (22.0 / 1280.0)
+            ))
+        );
 
         getChildren().addAll(messageBox, messageText);
     }
@@ -325,18 +365,37 @@ public class BattleView extends Pane {
         button.prefWidthProperty().bind(bg.fitWidthProperty());
         button.prefHeightProperty().bind(bg.fitHeightProperty());
 
-        // ATTACKEN-SCHRIFT EINSTELLUNGEN maybe noch ändern
         Text text = new Text(attack.getName());
         text.setFill(Color.rgb(66, 36, 69));
-        text.setFont(pixelFont);
-        text.setLayoutX(37);     // ← X-Abstand vom linken Rand des Buttons
-        text.layoutYProperty().bind(bg.fitHeightProperty().divide(2).add(6)); // ← Y-Position (vertikal zentriert + 6px)
+        text.setFont(Font.loadFont(
+            Paths.get("resources/fonts/pixel_text.ttf").toAbsolutePath().toUri().toString(),
+            getWidth() * 0.016
+        ));
+        text.setLayoutX(60);
+        text.layoutYProperty().bind(bg.fitHeightProperty().divide(2).add(6));
+
+        widthProperty().addListener((obs, oldW, newW) ->
+            text.setFont(Font.loadFont(
+                Paths.get("resources/fonts/pixel_text.ttf").toAbsolutePath().toUri().toString(),
+                newW.doubleValue() * 0.016
+            ))
+        );
 
         Text info = new Text(attack.getDamage() + "/" + attack.getCost());
         info.setFill(Color.rgb(66, 36, 69));
-        info.setFont(Font.font(pixelFont.getFamily(), 14)); // ← Schriftgröße für Schaden/Kosten (hier: 14)
-        info.layoutXProperty().bind(bg.fitWidthProperty().subtract(65)); // ← 65px vom rechten Rand
+        info.setFont(Font.loadFont(
+            Paths.get("resources/fonts/pixel_text.ttf").toAbsolutePath().toUri().toString(),
+            getWidth() * 0.011
+        ));
+        info.layoutXProperty().bind(bg.fitWidthProperty().multiply(0.75));
         info.layoutYProperty().bind(bg.fitHeightProperty().divide(2).add(6));
+
+        widthProperty().addListener((obs, oldW, newW) ->
+            info.setFont(Font.loadFont(
+                Paths.get("resources/fonts/pixel_text.ttf").toAbsolutePath().toUri().toString(),
+                newW.doubleValue() * 0.011
+            ))
+        );
 
         button.layoutXProperty().bind(widthProperty().multiply(x));
         button.layoutYProperty().bind(heightProperty().multiply(y));
@@ -349,6 +408,7 @@ public class BattleView extends Pane {
             bg.setImage(normalImg);
             playPlayerAttackAnimation(null);
             setMessage(attack.getName() + "!");
+            if (attackSound != null) attackSound.play();
             controller.selectAttack(slot);
         });
 
@@ -387,21 +447,17 @@ public class BattleView extends Pane {
             state.targetMon.id + "/" + state.targetMon.id + "_pose1.png"
         ));
 
-        double playerHpPercent = state.playerMon.maxHp > 0
+        playerHpPercent = state.playerMon.maxHp > 0
             ? (double) state.playerMon.hp / state.playerMon.maxHp : 0;
-        double playerEnergyPercent = state.playerMon.maxEnergy > 0
+        playerEnPercent = state.playerMon.maxEnergy > 0
             ? (double) state.playerMon.energy / state.playerMon.maxEnergy : 0;
-        double enemyHpPercent = state.targetMon.maxHp > 0
+        enemyHpPercent = state.targetMon.maxHp > 0
             ? (double) state.targetMon.hp / state.targetMon.maxHp : 0;
-        double enemyEnergyPercent = state.targetMon.maxEnergy > 0
+        enemyEnPercent = state.targetMon.maxEnergy > 0
             ? (double) state.targetMon.energy / state.targetMon.maxEnergy : 0;
 
-        playerHpFill.setWidth(BAR_WIDTH * playerHpPercent);
-        playerEnergyFill.setWidth(BAR_WIDTH * playerEnergyPercent);
-        enemyHpFill.setWidth(BAR_WIDTH * enemyHpPercent);
-        enemyEnergyFill.setWidth(BAR_WIDTH * enemyEnergyPercent);
+        updateBarFromBounds();
 
-        // Gegner-Angriff simulieren wenn neuer State ankommt
         playEnemyAttackAnimation(null);
 
         if (state.playerMon.hp <= 0) {
@@ -409,7 +465,7 @@ public class BattleView extends Pane {
         } else if (state.targetMon.hp <= 0) {
             setMessage(state.targetMon.name + " is defeated!");
         } else {
-            setMessage("Choose your Attack!");
+            setMessage("Choose your attack!");
         }
     }
 
