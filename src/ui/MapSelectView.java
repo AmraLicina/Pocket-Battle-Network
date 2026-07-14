@@ -161,46 +161,53 @@ public class MapSelectView extends Pane {
         selectedMap = slot;
     }
 
-    private void onMapConfirmed(MapSlot slot) {
+   private void onMapConfirmed(MapSlot slot) {
         System.out.println("Bestätigungsbutton wurde geklickt.");
         buttonSound.play();
         System.out.println("Map bestätigt: " + slot.id);
-        
-        // hier später: Wechsel zur BattleView / Netzwerk-Übergabe
+
         new Thread(() -> {
             try {
                 if (!client.isConnected()) {
                     client.connect(SERVER_IP, 8877);
                 }
 
-                client.sendTeam(teamIds);
+                if (!client.isConnected()) {
+                    System.out.println("Keine Verbindung zum Server.");
+                    return;
+                }
 
-                Pokemon player = Pokedex.getPokemonById(teamIds[0]);
-                Pokemon enemy = Pokedex.getPokemonById("fire1");
+                Platform.runLater(() -> {
+                    Pokemon player = Pokedex.getPokemonById(teamIds[0]);
 
-                BattleController controller = new BattleController(client);
+                    // Nur ein unsichtbarer Platzhalter bis zum ersten BattleState
+                    Pokemon enemy = Pokedex.getPokemonById("fire1");
 
-                BattleView battleView = new BattleView(
-                    slot.id,
-                    player,
-                    enemy,
-                    controller
-                );
-                battleView.hideEnemyUntilState();
+                    BattleController controller = new BattleController(client);
 
-                controller.setView(battleView);
-                client.setBattleController(controller);
+                    BattleView battleView = new BattleView(
+                        slot.id,
+                        player,
+                        enemy,
+                        controller
+                    );
 
-                javafx.application.Platform.runLater(() -> {
+                    battleView.hideEnemyUntilState();
+
+                    controller.setView(battleView);
+                    client.setBattleController(controller);
+
                     getScene().setRoot(battleView);
+
+                    client.sendTeam(teamIds);
                 });
 
             } catch (Exception exception) {
                 exception.printStackTrace();
 
-                javafx.application.Platform.runLater(() -> {
-                    System.out.println("Verbindung zum Server fehlgeschlagen.");
-                });
+                Platform.runLater(() ->
+                    System.out.println("Verbindung zum Server fehlgeschlagen.")
+                );
             }
         }).start();
     }
