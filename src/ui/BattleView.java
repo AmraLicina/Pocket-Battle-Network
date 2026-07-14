@@ -49,10 +49,9 @@ public class BattleView extends Pane {
     private double enemyHpPercent = 1.0;
     private double enemyEnPercent = 1.0;
 
-    // Flag, um Eingaben am Ende zu sperren
-    private boolean battleOver = false; 
+    private boolean battleOver = false;
+    private boolean isFaintAnimating = false;
 
-    // Koordinaten innerhalb der health_bar.png (77x33px):
     private static final double BAR_IMG_W = 77.0;
     private static final double BAR_IMG_H = 33.0;
     private static final double BAR_START_X = 16.0;
@@ -199,6 +198,27 @@ public class BattleView extends Pane {
         moveForward.play();
     }
 
+    private void playFaintAnimation(ImageView pokemonSprite, Runnable onFinished) {
+        if (pokemonSprite == enemyPokemon && enemyIdleAnim != null) {
+            enemyIdleAnim.stop();
+        }
+        if (pokemonSprite == playerPokemon && playerIdleAnim != null) {
+            playerIdleAnim.stop();
+        }
+
+        TranslateTransition sink = new TranslateTransition(Duration.millis(600), pokemonSprite);
+        sink.setByY(150);
+        sink.setInterpolator(Interpolator.EASE_IN);
+        sink.setOnFinished(e -> {
+            pokemonSprite.setVisible(false);
+            pokemonSprite.setTranslateY(0);
+            if (onFinished != null) {
+                onFinished.run();
+            }
+        });
+        sink.play();
+    }
+
     private void setupHealthBars(Pokemon player, Pokemon enemy) {
 
         playerHpBar = new ImageView(loadImage("resources/battle_ui/health_bar.png"));
@@ -240,7 +260,6 @@ public class BattleView extends Pane {
         enemyHpPercent = (double) enemy.getHp() / enemy.getMaxHP();
         enemyEnPercent = (double) enemy.getCurrEn() / enemy.getMaxEn();
 
-        // Balken an health_bar ImageView binden
         playerHpBar.boundsInParentProperty().addListener((obs, oldB, newB) -> updateBarFromBounds());
         enemyHpBar.boundsInParentProperty().addListener((obs, oldB, newB) -> updateBarFromBounds());
     }
@@ -273,7 +292,6 @@ public class BattleView extends Pane {
         playerEnergyFill.setWidth(fillW * playerEnPercent);
         playerEnergyFill.setHeight(enH);
 
-        // Gegner: health_bar ist gespiegelt, also von rechts
         double enemyBarW = enemyHpBar.getBoundsInParent().getWidth();
         double enemyBarH = enemyHpBar.getBoundsInParent().getHeight();
         double enemyBarX = enemyHpBar.getBoundsInParent().getMinX();
@@ -282,7 +300,6 @@ public class BattleView extends Pane {
         double eScaleX = enemyBarW / BAR_IMG_W;
         double eScaleY = enemyBarH / BAR_IMG_H;
 
-        // gespiegelt: Balken startet von rechts
         double enemyFillW = BAR_FILL_W * eScaleX;
         double enemyFillX = enemyBarX + enemyBarW - BAR_START_X * eScaleX - enemyFillW;
         double enemyHpY = enemyBarY + BAR_HP_Y * eScaleY;
@@ -408,9 +425,7 @@ public class BattleView extends Pane {
         button.setOnMousePressed(e -> bg.setImage(pressedImg));
 
         button.setOnMouseReleased(e -> {
-            // Verhindern, dass Attacken gedrückt werden, wenn das Spiel vorbei ist
-            if (battleOver) return; 
-
+            if (battleOver) return;
             bg.setImage(normalImg);
             playPlayerAttackAnimation(null);
             setMessage(attack.getName() + "!");
@@ -426,8 +441,7 @@ public class BattleView extends Pane {
             return;
         }
 
-        // Wenn der Endscreen bereits angezeigt wird, mach nichts mehr
-        if (battleOver) return; 
+        if (battleOver || isFaintAnimating) return;
 
         playerName.setText(state.playerMon.name);
         enemyName.setText(state.targetMon.name);
@@ -461,13 +475,20 @@ public class BattleView extends Pane {
         enemyPokemon.setVisible(true);
         enemyName.setVisible(true);
 
-        // Überprüfung auf Kampfende
         if (state.playerMon.hp <= 0) {
-            setMessage(state.playerMon.name + " is defeated!");
-            showEndGameScreen(false); // Game Over
+            isFaintAnimating = true;
+            playFaintAnimation(playerPokemon, () -> {
+                isFaintAnimating = false;
+                setMessage(state.playerMon.name + " is defeated!");
+                showEndGameScreen(false);
+            });
         } else if (state.targetMon.hp <= 0) {
-            setMessage(state.targetMon.name + " is defeated!");
-            showEndGameScreen(true); // Victory
+            isFaintAnimating = true;
+            playFaintAnimation(enemyPokemon, () -> {
+                isFaintAnimating = false;
+                setMessage(state.targetMon.name + " is defeated!");
+                showEndGameScreen(true);
+            });
         } else {
             setMessage("Choose your attack!");
         }
@@ -522,64 +543,39 @@ public class BattleView extends Pane {
         enemyName.setVisible(false);
     }
 
-    // Methode, um abzufragen, ob der Kampf vorbei ist
     public boolean isBattleOver() {
         return battleOver;
     }
 
-    /**
-     * Erstellt das Endscreen-PNG, zentriert es und lässt es "aufploppen".
-     * @param won true für Victory, false für Game Over
-     */
     private void showEndGameScreen(boolean won) {
-        battleOver = true; // Flag setzen, um weitere Eingaben zu sperren
-
-        // 1. Das richtige PNG laden
+        battleOver = true;
         String fileName = won ? "victory_text.png" : "game_over_text.png";
-        // Ich nehme an, die Dateien liegen im Ordner resources/battle_ui/
         Image endImage = loadImage("resources/battle_ui/" + fileName);
         ImageView endView = new ImageView(endImage);
 
-        // 2. Größe anpassen (z.B. 40% der Bildschirmbreite)
         endView.setPreserveRatio(true);
         endView.fitWidthProperty().bind(widthProperty().multiply(0.4));
 
-        // 3. Im Zentrum positionieren (Binding für dynamische Größenänderung)
-        // X = (Breite/2) - (Bildbreite/2)
         endView.layoutXProperty().bind(
             widthProperty().divide(2).subtract(endView.fitWidthProperty().divide(2))
         );
-        // Y = (Höhe/2) - (Bildhöhe/2)
-        // Da fitHeight oft 0 ist, wenn PreserveRatio an ist, berechnen wir die Höhe aus der Breite und dem Seitenverhältnis
         double aspectRatio = endImage.getHeight() / endImage.getWidth();
         endView.layoutYProperty().bind(
             heightProperty().divide(2).subtract(endView.fitWidthProperty().multiply(aspectRatio).divide(2))
         );
 
-        // Auf das Pane legen (ganz nach oben)
         getChildren().add(endView);
         endView.toFront();
 
-        // 4. Animation erstellen ("Aufploppen" - ScaleTransition)
         ScaleTransition popUp = new ScaleTransition(Duration.millis(800), endView);
-        
-        // Startgröße: Ganz klein (0)
         popUp.setFromX(0);
         popUp.setFromY(0);
-        
-        // Endgröße: Normal (1)
         popUp.setToX(1);
         popUp.setToY(1);
-        
-        // Ein kleiner "Bounce"-Effekt am Ende
-        popUp.setInterpolator(Interpolator.SPLINE(0.1, 1.0, 0.3, 1.2)); 
-        
-        // Musik ändern
+        popUp.setInterpolator(Interpolator.SPLINE(0.1, 1.0, 0.3, 1.2));
+
         if (won) {
-            MusicManager.play("resources/sounds/victory_music.wav"); 
-        } else {
-            // Vielleicht keine Musik oder traurige Musik bei Niederlage
-            // MusicManager.stop(); 
+            MusicManager.play("resources/sounds/victory_music.wav");
         }
 
         popUp.play();
