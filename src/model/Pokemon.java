@@ -96,7 +96,7 @@ public class Pokemon {
     }
 
     public void setEn(int energyCost){ //negative cost for energy boost
-        currEnergy -= energyCost;
+        currEnergy = Math.max(0, currEnergy - energyCost);
     }
 
     public void regenEnergy(){
