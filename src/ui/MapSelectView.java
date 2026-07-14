@@ -4,6 +4,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
+import javafx.application.Platform;
 import javafx.scene.shape.Rectangle;
 
 import java.util.ArrayList;
