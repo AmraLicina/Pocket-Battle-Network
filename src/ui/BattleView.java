@@ -443,20 +443,47 @@ public class BattleView extends Pane {
 
         if (battleOver || isFaintAnimating) return;
 
-        playerName.setText(state.playerMon.name);
-        enemyName.setText(state.targetMon.name);
-
         if (!state.playerMon.id.equals(currentPlayerId)) {
-            currentPlayerId = state.playerMon.id;
-            currentPlayerType = state.playerMon.type.toLowerCase();
-            updatePlayerIdleAnim();
+            isFaintAnimating = true;
+            playFaintAnimation(playerPokemon, () -> {
+                isFaintAnimating = false;
+                currentPlayerId = state.playerMon.id;
+                currentPlayerType = state.playerMon.type.toLowerCase();
+                playerName.setText(state.playerMon.name);
+                updatePlayerIdleAnim();
+                playerPokemon.setVisible(true);
+                playerHpPercent = state.playerMon.maxHp > 0
+                    ? (double) state.playerMon.hp / state.playerMon.maxHp : 0;
+                playerEnPercent = state.playerMon.maxEnergy > 0
+                    ? (double) state.playerMon.energy / state.playerMon.maxEnergy : 0;
+                updateBarFromBounds();
+                updateAttackMenu(state.playerMon.id);
+                updateBattleState(state);
+            });
+            return;
         }
 
         if (!state.targetMon.id.equals(currentEnemyId)) {
-            currentEnemyId = state.targetMon.id;
-            currentEnemyType = state.targetMon.type.toLowerCase();
-            updateEnemyIdleAnim();
+            isFaintAnimating = true;
+            playFaintAnimation(enemyPokemon, () -> {
+                isFaintAnimating = false;
+                currentEnemyId = state.targetMon.id;
+                currentEnemyType = state.targetMon.type.toLowerCase();
+                enemyName.setText(state.targetMon.name);
+                updateEnemyIdleAnim();
+                enemyPokemon.setVisible(true);
+                enemyHpPercent = state.targetMon.maxHp > 0
+                    ? (double) state.targetMon.hp / state.targetMon.maxHp : 0;
+                enemyEnPercent = state.targetMon.maxEnergy > 0
+                    ? (double) state.targetMon.energy / state.targetMon.maxEnergy : 0;
+                updateBarFromBounds();
+                updateBattleState(state);
+            });
+            return;
         }
+
+        playerName.setText(state.playerMon.name);
+        enemyName.setText(state.targetMon.name);
 
         updateAttackMenu(state.playerMon.id);
 
@@ -575,7 +602,7 @@ public class BattleView extends Pane {
         popUp.setInterpolator(Interpolator.SPLINE(0.1, 1.0, 0.3, 1.2));
 
         if (won) {
-            MusicManager.play("resources/sounds/victory_music.wav");
+            MusicManager.play("resources/sounds/victory_sound.mp3");
         }
 
         popUp.play();
