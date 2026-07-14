@@ -8,7 +8,7 @@ public class ClientMainTest {
 
         Client client = new Client();
 
-        client.connect("localhost", 8877);
+        client.connect("10.172.4.86", 8877);
 
         Thread.sleep(2000);
 

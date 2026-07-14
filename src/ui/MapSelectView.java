@@ -165,38 +165,40 @@ public class MapSelectView extends Pane {
         System.out.println("Map bestätigt: " + slot.id);
         
         // hier später: Wechsel zur BattleView / Netzwerk-Übergabe
-        try {
-            if (!client.isConnected()) {
-                client.connect("localhost", 8877);
+        new Thread(() -> {
+            try {
+                if (!client.isConnected()) {
+                    client.connect("10.172.4.86", 8877);
+                }
+
+                client.sendTeam(teamIds);
+
+                Pokemon player = Pokedex.getPokemonById(teamIds[0]);
+                Pokemon enemy = Pokedex.getPokemonById("fire1");
+
+                BattleController controller = new BattleController(client);
+
+                BattleView battleView = new BattleView(
+                    slot.id,
+                    player,
+                    enemy,
+                    controller
+                );
+
+                controller.setView(battleView);
+                client.setBattleController(controller);
+
+                javafx.application.Platform.runLater(() -> {
+                    getScene().setRoot(battleView);
+                });
+
+            } catch (Exception exception) {
+                exception.printStackTrace();
+
+                javafx.application.Platform.runLater(() -> {
+                    System.out.println("Verbindung zum Server fehlgeschlagen.");
+                });
             }
-
-            client.sendTeam(teamIds);
-
-            Pokemon player = Pokedex.getPokemonById(teamIds[0]);
-
-            // Vorerst Platzhalter, bis der echte Gegner vom Server kommt
-            Pokemon enemy = Pokedex.getPokemonById("fire1");
-
-            BattleController controller = new BattleController(client);
-
-            BattleView battleView = new BattleView(
-                slot.id,
-                player,
-                enemy,
-                controller
-            );
-
-            controller.setView(battleView);
-            client.setBattleController(controller);
-
-            getScene().setRoot(battleView);
-
-        }catch (Exception exception) {
-            System.err.println(
-                "Verbindung zum Server fehlgeschlagen: "
-                + exception.getMessage()
-            );
-            exception.printStackTrace();
-        }
+        }).start();
     }
 }
