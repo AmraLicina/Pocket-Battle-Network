@@ -3,7 +3,9 @@ package ui;
 import java.nio.file.Paths;
 
 import gamelogic.BattleState;
+import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
+import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.scene.image.Image;
@@ -47,9 +49,10 @@ public class BattleView extends Pane {
     private double enemyHpPercent = 1.0;
     private double enemyEnPercent = 1.0;
 
+    // Flag, um Eingaben am Ende zu sperren
+    private boolean battleOver = false; 
+
     // Koordinaten innerhalb der health_bar.png (77x33px):
-    // Balken beginnt bei x=16, endet bei x=69 → Breite=53
-    // HP-Balken bei y=7 bis y=8, Energy-Balken bei y=20 bis y=21
     private static final double BAR_IMG_W = 77.0;
     private static final double BAR_IMG_H = 33.0;
     private static final double BAR_START_X = 16.0;
@@ -405,6 +408,9 @@ public class BattleView extends Pane {
         button.setOnMousePressed(e -> bg.setImage(pressedImg));
 
         button.setOnMouseReleased(e -> {
+            // Verhindern, dass Attacken gedrückt werden, wenn das Spiel vorbei ist
+            if (battleOver) return; 
+
             bg.setImage(normalImg);
             playPlayerAttackAnimation(null);
             setMessage(attack.getName() + "!");
@@ -419,6 +425,9 @@ public class BattleView extends Pane {
         if (state == null || state.playerMon == null || state.targetMon == null) {
             return;
         }
+
+        // Wenn der Endscreen bereits angezeigt wird, mach nichts mehr
+        if (battleOver) return; 
 
         playerName.setText(state.playerMon.name);
         enemyName.setText(state.targetMon.name);
@@ -437,16 +446,6 @@ public class BattleView extends Pane {
 
         updateAttackMenu(state.playerMon.id);
 
-        // playerPokemon.setImage(loadImage(
-        //     "resources/pokemon/" + state.playerMon.type.toLowerCase() + "/" +
-        //     state.playerMon.id + "/" + state.playerMon.id + "_pose1.png"
-        // ));
-
-        // enemyPokemon.setImage(loadImage(
-        //     "resources/pokemon/" + state.targetMon.type.toLowerCase() + "/" +
-        //     state.targetMon.id + "/" + state.targetMon.id + "_pose1.png"
-        // ));
-
         playerHpPercent = state.playerMon.maxHp > 0
             ? (double) state.playerMon.hp / state.playerMon.maxHp : 0;
         playerEnPercent = state.playerMon.maxEnergy > 0
@@ -462,10 +461,13 @@ public class BattleView extends Pane {
         enemyPokemon.setVisible(true);
         enemyName.setVisible(true);
 
+        // Überprüfung auf Kampfende
         if (state.playerMon.hp <= 0) {
             setMessage(state.playerMon.name + " is defeated!");
+            showEndGameScreen(false); // Game Over
         } else if (state.targetMon.hp <= 0) {
             setMessage(state.targetMon.name + " is defeated!");
+            showEndGameScreen(true); // Victory
         } else {
             setMessage("Choose your attack!");
         }
@@ -518,5 +520,68 @@ public class BattleView extends Pane {
     public void hideEnemyUntilState() {
         enemyPokemon.setVisible(false);
         enemyName.setVisible(false);
+    }
+
+    // Methode, um abzufragen, ob der Kampf vorbei ist
+    public boolean isBattleOver() {
+        return battleOver;
+    }
+
+    /**
+     * Erstellt das Endscreen-PNG, zentriert es und lässt es "aufploppen".
+     * @param won true für Victory, false für Game Over
+     */
+    private void showEndGameScreen(boolean won) {
+        battleOver = true; // Flag setzen, um weitere Eingaben zu sperren
+
+        // 1. Das richtige PNG laden
+        String fileName = won ? "victory_text.png" : "game_over_text.png";
+        // Ich nehme an, die Dateien liegen im Ordner resources/battle_ui/
+        Image endImage = loadImage("resources/battle_ui/" + fileName);
+        ImageView endView = new ImageView(endImage);
+
+        // 2. Größe anpassen (z.B. 40% der Bildschirmbreite)
+        endView.setPreserveRatio(true);
+        endView.fitWidthProperty().bind(widthProperty().multiply(0.4));
+
+        // 3. Im Zentrum positionieren (Binding für dynamische Größenänderung)
+        // X = (Breite/2) - (Bildbreite/2)
+        endView.layoutXProperty().bind(
+            widthProperty().divide(2).subtract(endView.fitWidthProperty().divide(2))
+        );
+        // Y = (Höhe/2) - (Bildhöhe/2)
+        // Da fitHeight oft 0 ist, wenn PreserveRatio an ist, berechnen wir die Höhe aus der Breite und dem Seitenverhältnis
+        double aspectRatio = endImage.getHeight() / endImage.getWidth();
+        endView.layoutYProperty().bind(
+            heightProperty().divide(2).subtract(endView.fitWidthProperty().multiply(aspectRatio).divide(2))
+        );
+
+        // Auf das Pane legen (ganz nach oben)
+        getChildren().add(endView);
+        endView.toFront();
+
+        // 4. Animation erstellen ("Aufploppen" - ScaleTransition)
+        ScaleTransition popUp = new ScaleTransition(Duration.millis(800), endView);
+        
+        // Startgröße: Ganz klein (0)
+        popUp.setFromX(0);
+        popUp.setFromY(0);
+        
+        // Endgröße: Normal (1)
+        popUp.setToX(1);
+        popUp.setToY(1);
+        
+        // Ein kleiner "Bounce"-Effekt am Ende
+        popUp.setInterpolator(Interpolator.SPLINE(0.1, 1.0, 0.3, 1.2)); 
+        
+        // Musik ändern
+        if (won) {
+            MusicManager.play("resources/sounds/victory_music.wav"); 
+        } else {
+            // Vielleicht keine Musik oder traurige Musik bei Niederlage
+            // MusicManager.stop(); 
+        }
+
+        popUp.play();
     }
 }

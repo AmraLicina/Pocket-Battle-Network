@@ -16,11 +16,19 @@ public class BattleController {
     }
 
     public void selectAttack(int slot) {
+        // Verhindern, dass Eingaben gesendet werden, wenn die View schon im Endscreen ist
+        if (view != null && view.isBattleOver()) {
+            return;
+        }
         System.out.println("Sende Attacke aus Slot " + slot);
         client.sendAtk(slot);
     }
 
     public void selectPokemon(int slot) {
+        // Verhindern, dass Eingaben gesendet werden, wenn die View schon im Endscreen ist
+        if (view != null && view.isBattleOver()) {
+            return;
+        }
         client.sendSwitch(slot);
     }
 
