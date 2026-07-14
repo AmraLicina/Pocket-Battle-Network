@@ -15,6 +15,7 @@ import model.Pokedex;
 import model.Pokemon;
 
 public class MapSelectView extends Pane {
+    private static final String SERVER_IP = "172.20.10.2";
 
     private final javafx.scene.media.AudioClip buttonSound = new javafx.scene.media.AudioClip(
         new java.io.File("resources/sounds/generic_button_sound.mp3").toURI().toString()
@@ -169,7 +170,7 @@ public class MapSelectView extends Pane {
         new Thread(() -> {
             try {
                 if (!client.isConnected()) {
-                    client.connect("10.172.4.86", 8877);
+                    client.connect("SERVER_IP", 8877);
                 }
 
                 client.sendTeam(teamIds);
@@ -185,6 +186,7 @@ public class MapSelectView extends Pane {
                     enemy,
                     controller
                 );
+                battleView.hideEnemyUntilState();
 
                 controller.setView(battleView);
                 client.setBattleController(controller);

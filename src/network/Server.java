@@ -267,18 +267,18 @@ public class Server extends WebSocketServer{
         battleFinished = false;
         System.out.println("Players left: " + trainers.size());
 
-        if (trainers.isEmpty()){
-            System.out.println("stopping...");
-            new Thread(() -> { //benötigt damit stop() nicht onClose() stoppt bevor der Server down ist
-                try{
-                    Thread.sleep(100);
-                    stop();
-                    System.out.println("No players left, server stopped.");
-                } catch (InterruptedException e){
-                    e.printStackTrace();
-                }
-            }).start();
-        }
+        // if (trainers.isEmpty()){
+        //     System.out.println("stopping...");
+        //     new Thread(() -> { //benötigt damit stop() nicht onClose() stoppt bevor der Server down ist
+        //         try{
+        //             Thread.sleep(100);
+        //             stop();
+        //             System.out.println("No players left, server stopped.");
+        //         } catch (InterruptedException e){
+        //             e.printStackTrace();
+        //         }
+        //     }).start();
+        // }
     }
 
     /**

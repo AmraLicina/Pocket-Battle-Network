@@ -437,15 +437,15 @@ public class BattleView extends Pane {
 
         updateAttackMenu(state.playerMon.id);
 
-        playerPokemon.setImage(loadImage(
-            "resources/pokemon/" + state.playerMon.type.toLowerCase() + "/" +
-            state.playerMon.id + "/" + state.playerMon.id + "_pose1.png"
-        ));
+        // playerPokemon.setImage(loadImage(
+        //     "resources/pokemon/" + state.playerMon.type.toLowerCase() + "/" +
+        //     state.playerMon.id + "/" + state.playerMon.id + "_pose1.png"
+        // ));
 
-        enemyPokemon.setImage(loadImage(
-            "resources/pokemon/" + state.targetMon.type.toLowerCase() + "/" +
-            state.targetMon.id + "/" + state.targetMon.id + "_pose1.png"
-        ));
+        // enemyPokemon.setImage(loadImage(
+        //     "resources/pokemon/" + state.targetMon.type.toLowerCase() + "/" +
+        //     state.targetMon.id + "/" + state.targetMon.id + "_pose1.png"
+        // ));
 
         playerHpPercent = state.playerMon.maxHp > 0
             ? (double) state.playerMon.hp / state.playerMon.maxHp : 0;
@@ -459,6 +459,8 @@ public class BattleView extends Pane {
         updateBarFromBounds();
 
         playEnemyAttackAnimation(null);
+        enemyPokemon.setVisible(true);
+        enemyName.setVisible(true);
 
         if (state.playerMon.hp <= 0) {
             setMessage(state.playerMon.name + " is defeated!");
@@ -511,5 +513,10 @@ public class BattleView extends Pane {
             createAttackButton(attacks[2], 2, 0.01, 0.89),
             createAttackButton(attacks[3], 3, 0.25, 0.89)
         );
+    }
+
+    public void hideEnemyUntilState() {
+        enemyPokemon.setVisible(false);
+        enemyName.setVisible(false);
     }
 }
