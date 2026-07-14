@@ -170,7 +170,7 @@ public class MapSelectView extends Pane {
         new Thread(() -> {
             try {
                 if (!client.isConnected()) {
-                    client.connect("SERVER_IP", 8877);
+                    client.connect(SERVER_IP, 8877);
                 }
 
                 client.sendTeam(teamIds);
