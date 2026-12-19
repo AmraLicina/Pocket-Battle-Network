@@ -44,7 +44,6 @@ Ein rundenbasiertes Multiplayer-Kampfspiel im Pixel-Art-Stil. Jeder Spieler stel
 ## Mein Beitrag
 
 Entstanden im Team mit zwei Partnern. Ich war verantwortlich für:
-
 - **UI-Entwicklung:** Monster- und Map-Auswahl, Kampfoberfläche, Startmenü, Musik und Soundeffekte, Animation, Pixel-Art Grafiken erstellen
 - **Teile der Spiellogik:** Verbindung von Spiellogik und UI, Schadensberechnung mit Typvorteilen
 
