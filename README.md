@@ -58,3 +58,4 @@ Entstanden im Team mit zwei Partnern. Ich war verantwortlich für:
 - [Amra Licina]: UI, Spiellogik
 - [Sinem Öztürk]: Spiellogik, Server
 - [Robin M.]: Netzwerkverbindung
+- 
